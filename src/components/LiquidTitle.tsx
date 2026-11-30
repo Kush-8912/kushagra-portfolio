@@ -200,11 +200,19 @@ export default function LiquidTitle({ container, title, onReady, onLost }: Props
       textCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
       textCtx.clearRect(0, 0, width, height);
 
+      // Colours come from the theme variables, which switch instantly. The
+      // element's computed `color` can't be used: body fades its colour
+      // over 0.4s on a theme change, so right after a toggle it still
+      // reports the old theme's text colour, which is almost exactly the
+      // new background, and the name would be painted invisible.
+      const rootStyle = getComputedStyle(document.documentElement);
+      const themeColor = (name: string, fallback: string) => rootStyle.getPropertyValue(`--${name}`).trim() || fallback;
+
       heading!.querySelectorAll<HTMLElement>("[data-run]").forEach((run) => {
         const cs = getComputedStyle(run);
         const rect = run.getBoundingClientRect();
         textCtx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-        textCtx.fillStyle = cs.color;
+        textCtx.fillStyle = run.dataset.run === "accent" ? themeColor("accent", "#ff5b23") : themeColor("fg", "#ebe5d9");
         (textCtx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = cs.letterSpacing === "normal" ? "0px" : cs.letterSpacing;
         textCtx.textBaseline = "alphabetic";
         const m = textCtx.measureText(run.textContent ?? "");
@@ -213,9 +221,8 @@ export default function LiquidTitle({ container, title, onReady, onLost }: Props
       });
       textTex.needsUpdate = true;
 
-      const rootStyle = getComputedStyle(document.documentElement);
-      renderMat.uniforms.uBg.value.copy(cssColorToVec3(rootStyle.getPropertyValue("--bg").trim() || "#0f0e0c"));
-      renderMat.uniforms.uAccent.value.copy(cssColorToVec3(rootStyle.getPropertyValue("--accent").trim() || "#ff5b23"));
+      renderMat.uniforms.uBg.value.copy(cssColorToVec3(themeColor("bg", "#0f0e0c")));
+      renderMat.uniforms.uAccent.value.copy(cssColorToVec3(themeColor("accent", "#ff5b23")));
     }
 
     function resize() {
