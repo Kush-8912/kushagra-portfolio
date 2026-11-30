@@ -80,7 +80,7 @@ export default function Hero() {
       >
         <span className="block overflow-hidden pb-[0.06em]">
           <span
-            data-run
+            data-run="fg"
             className="inline-block"
             style={useWebGL ? undefined : { animation: "rise 1.1s cubic-bezier(0.16,1,0.3,1) both" }}
           >
@@ -92,10 +92,10 @@ export default function Hero() {
             className="inline-block"
             style={useWebGL ? undefined : { animation: "rise 1.1s 0.1s cubic-bezier(0.16,1,0.3,1) both" }}
           >
-            <span data-run className="italic">
+            <span data-run="fg" className="italic">
               Aggarwal
             </span>
-            <span data-run className="text-accent">
+            <span data-run="accent" className="text-accent">
               .
             </span>
           </span>
