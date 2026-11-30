@@ -41,11 +41,11 @@ export default function Hero() {
       id="home"
       ref={sectionRef}
       data-title="Index"
-      className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden px-5 pb-8 pt-24 sm:px-10 sm:pt-28"
+      className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden px-5 pb-8 pt-20 sm:px-10 sm:pt-24"
     >
       {useWebGL && <LiquidTitle container={sectionRef} title={titleRef} onReady={handleReady} onLost={handleLost} />}
 
-      <motion.div {...fade(0.5)} className="relative z-10 grid grid-cols-2 gap-6 text-sm text-muted sm:grid-cols-4">
+      <motion.div {...fade(0.5)} className="relative z-10 grid grid-cols-2 gap-6 text-xs text-muted sm:grid-cols-4 sm:text-sm">
         <p>
           <span className="text-fg">Developer</span>, student,
           <br />
@@ -75,7 +75,7 @@ export default function Hero() {
       */}
       <h1
         ref={titleRef}
-        className="relative z-0 -ml-[0.04em] select-none font-serif text-[clamp(4.5rem,26vw,24rem)] leading-[0.8] tracking-[-0.035em] transition-opacity duration-300 sm:text-[clamp(4.5rem,19vw,24rem)]"
+        className="relative z-0 -ml-[0.04em] select-none font-serif text-[clamp(3.5rem,19vw,10rem)] leading-[0.8] tracking-[-0.035em] transition-opacity duration-300 sm:text-[clamp(4rem,12.5vw,13rem)]"
         style={{ opacity: liquid ? 0 : 1 }}
       >
         <span className="block overflow-hidden pb-[0.06em]">
@@ -87,7 +87,7 @@ export default function Hero() {
             Kushagra
           </span>
         </span>
-        <span className="block overflow-hidden pb-[0.08em] text-right">
+        <span className="block overflow-hidden pb-[0.08em] pl-[0.55em] sm:pl-[1.5em]">
           <span
             className="inline-block"
             style={useWebGL ? undefined : { animation: "rise 1.1s 0.1s cubic-bezier(0.16,1,0.3,1) both" }}
@@ -103,7 +103,7 @@ export default function Hero() {
       </h1>
 
       <div className="relative z-10 grid grid-cols-1 items-end gap-8 sm:grid-cols-4">
-        <motion.p {...fade(0.65)} className="max-w-sm text-base leading-relaxed text-fg/80 sm:col-span-2 sm:text-lg">
+        <motion.p {...fade(0.65)} className="max-w-sm text-sm leading-relaxed text-fg/80 sm:col-span-2 sm:text-base">
           19, from Delhi. I build software where the hard part is invisible: seats that can&apos;t be
           double-sold, gestures that become sentences, tools that remember what you read.
         </motion.p>

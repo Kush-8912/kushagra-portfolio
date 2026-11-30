@@ -63,7 +63,7 @@ export default function Preloader() {
               <motion.span
                 exit={{ y: "-40%", opacity: 0 }}
                 transition={{ duration: 0.5, ease: EASE_IN_OUT }}
-                className="block font-serif text-[30vw] leading-[0.78] tabular-nums tracking-tight sm:text-[18vw]"
+                className="block font-serif text-[22vw] leading-[0.78] tabular-nums tracking-tight sm:text-[10vw]"
               >
                 {count.toString().padStart(2, "0")}
               </motion.span>

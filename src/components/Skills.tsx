@@ -52,7 +52,7 @@ function VelocityBand({ items, baseSpeed, italic = false }: { items: string[]; b
 
   return (
     <div className="flex overflow-hidden whitespace-nowrap" aria-hidden>
-      <motion.div style={{ x, skewX }} className="flex font-serif text-[clamp(3.5rem,11vw,11rem)] leading-[1.05] tracking-[-0.02em]">
+      <motion.div style={{ x, skewX }} className="flex font-serif text-[clamp(2.25rem,5.5vw,5.5rem)] leading-[1.1] tracking-[-0.02em]">
         {run}
         {run}
       </motion.div>
@@ -64,19 +64,19 @@ export default function Skills() {
   const half = Math.ceil(skills.length / 2);
 
   return (
-    <section id="skills" data-title="Toolbox" className="relative overflow-hidden border-t border-line py-28 sm:py-36">
-      <div className="mb-14 px-5 sm:px-10">
+    <section id="skills" data-title="Toolbox" className="relative overflow-hidden border-t border-line py-20 sm:py-28">
+      <div className="mb-10 px-5 sm:px-10">
         <SectionLabel index="04">Toolbox</SectionLabel>
       </div>
 
-      <div className="flex flex-col gap-2 border-y border-line py-6">
+      <div className="flex flex-col gap-1 border-y border-line py-4">
         <VelocityBand items={skills.slice(0, half)} baseSpeed={2.2} />
         <div className="text-muted">
           <VelocityBand items={skills.slice(half)} baseSpeed={-1.8} italic />
         </div>
       </div>
 
-      <div className="mt-20 grid grid-cols-2 gap-x-6 gap-y-12 px-5 sm:px-10 md:grid-cols-4">
+      <div className="mt-14 grid grid-cols-2 gap-x-6 gap-y-12 px-5 sm:px-10 md:grid-cols-4">
         {skillGroups.map((g, gi) => (
           <motion.div
             key={g.label}
@@ -88,7 +88,7 @@ export default function Skills() {
             <p className="border-b border-line pb-3 text-sm text-muted">{g.label}</p>
             <ul className="mt-4 flex flex-col gap-1.5">
               {g.items.map((s) => (
-                <li key={s} className="group flex items-center gap-2 text-lg">
+                <li key={s} className="group flex items-center gap-2 text-base">
                   <span className="h-px w-0 bg-accent transition-all duration-500 group-hover:w-5" />
                   <span className="transition-transform duration-500 group-hover:translate-x-1">{s}</span>
                 </li>
