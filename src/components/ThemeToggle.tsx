@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { FaMoon, FaSun } from "react-icons/fa6";
+import { motion } from "framer-motion";
 
 type Theme = "dark" | "light";
 
@@ -26,10 +26,7 @@ export default function ThemeToggle({ initialTheme }: { initialTheme: Theme }) {
     const rect = e.currentTarget.getBoundingClientRect();
     const x = rect.left + rect.width / 2;
     const y = rect.top + rect.height / 2;
-    const maxRadius = Math.hypot(
-      Math.max(x, window.innerWidth - x),
-      Math.max(y, window.innerHeight - y)
-    );
+    const maxRadius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
     root.style.setProperty("--wipe-x", `${x}px`);
     root.style.setProperty("--wipe-y", `${y}px`);
     root.style.setProperty("--wipe-r", `${maxRadius}px`);
@@ -61,9 +58,11 @@ export default function ThemeToggle({ initialTheme }: { initialTheme: Theme }) {
       transitioning.current = true;
       try {
         const transition = doc.startViewTransition(apply);
-        transition.finished.catch(() => {}).finally(() => {
-          transitioning.current = false;
-        });
+        transition.finished
+          .catch(() => {})
+          .finally(() => {
+            transitioning.current = false;
+          });
       } catch {
         transitioning.current = false;
         apply();
@@ -76,12 +75,20 @@ export default function ThemeToggle({ initialTheme }: { initialTheme: Theme }) {
   return (
     <button
       type="button"
-      data-cursor-hover
       aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
       onClick={toggleTheme}
-      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-fg/15 bg-bg-soft text-fg/80 transition-colors hover:border-accent-2/60 hover:text-accent-2"
+      className="group flex items-center gap-2 text-sm"
     >
-      {theme === "dark" ? <FaSun className="h-4 w-4" /> : <FaMoon className="h-4 w-4" />}
+      <span className="relative block h-4 w-4 overflow-hidden rounded-full border border-current">
+        <motion.span
+          className="absolute inset-y-0 left-1/2 w-1/2 bg-current"
+          initial={false}
+          animate={{ rotate: theme === "dark" ? 0 : 180 }}
+          style={{ originX: 0 }}
+          transition={{ duration: 0.6, ease: [0.65, 0, 0.35, 1] }}
+        />
+      </span>
+      <span className="hidden lg:inline">{theme === "dark" ? "Light" : "Dark"}</span>
     </button>
   );
 }

@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import Lenis from "lenis";
+import { onIntroDone } from "@/lib/intro";
 
 declare global {
   interface Window {
@@ -12,19 +13,26 @@ declare global {
 export default function SmoothScroll({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const lenis = new Lenis({
-      duration: 1.1,
+      duration: 1.15,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
     });
     window.__lenis = lenis;
 
-    function raf(time: number) {
+    // Hold the page still while the preloader is up.
+    lenis.stop();
+    const off = onIntroDone(() => lenis.start());
+
+    let raf = 0;
+    function loop(time: number) {
       lenis.raf(time);
-      requestAnimationFrame(raf);
+      raf = requestAnimationFrame(loop);
     }
-    requestAnimationFrame(raf);
+    raf = requestAnimationFrame(loop);
 
     return () => {
+      off();
+      cancelAnimationFrame(raf);
       lenis.destroy();
       window.__lenis = undefined;
     };
