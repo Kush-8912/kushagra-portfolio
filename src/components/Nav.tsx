@@ -120,7 +120,7 @@ export default function Nav({ initialTheme }: { initialTheme: "light" | "dark" }
                     initial={{ y: "100%" }}
                     animate={{ y: "0%" }}
                     transition={{ delay: 0.25 + 0.07 * i, duration: 0.8, ease: EASE_OUT }}
-                    className="flex items-baseline justify-between py-3 font-serif text-6xl"
+                    className="flex items-baseline justify-between py-3 font-serif text-5xl"
                   >
                     {l.label}
                     <span className="font-mono text-xs text-bg/50">0{i + 1}</span>

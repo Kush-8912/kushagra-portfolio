@@ -40,7 +40,7 @@ function FloatingPreview({ active, show }: { active: number; show: boolean }) {
   return (
     <motion.div
       aria-hidden
-      className="pointer-events-none fixed left-0 top-0 z-40 h-[17rem] w-[24rem]"
+      className="pointer-events-none fixed left-0 top-0 z-40 h-[13rem] w-[18.5rem]"
       style={{ x: sx, y: sy, rotate, skewX, translateX: "-50%", translateY: "-50%" }}
       animate={{ scale: show ? 1 : 0, opacity: show ? 1 : 0 }}
       transition={{ duration: 0.45, ease: EASE_OUT }}
@@ -57,7 +57,7 @@ function FloatingPreview({ active, show }: { active: number; show: boolean }) {
             }}
             transition={{ duration: 0.7, ease: EASE_OUT }}
           >
-            <Image src={p.image} alt="" fill sizes="384px" className="object-cover object-top" />
+            <Image src={p.image} alt="" fill sizes="296px" className="object-cover object-top" />
           </motion.div>
         ))}
       </div>
@@ -95,14 +95,14 @@ function Row({
         aria-expanded={open}
         aria-controls={`work-${project.slug}`}
         data-cursor={open ? "Close" : "Open"}
-        className="group relative grid w-full grid-cols-12 items-baseline gap-x-4 py-7 text-left transition-opacity duration-500 sm:py-9"
+        className="group relative grid w-full grid-cols-12 items-baseline gap-x-4 py-5 text-left transition-opacity duration-500 sm:py-6"
         style={{ opacity: dimmed ? 0.28 : 1 }}
       >
         {/* Accent sweep along the bottom rule */}
         <span className="absolute -bottom-px left-0 h-px w-full origin-left scale-x-0 bg-accent transition-transform duration-700 ease-[cubic-bezier(0.65,0,0.35,1)] group-hover:scale-x-100" />
 
         <span className="col-span-2 font-mono text-xs text-muted sm:col-span-1">{String(index + 1).padStart(2, "0")}</span>
-        <span className="col-span-10 font-serif text-[clamp(2.6rem,7vw,6.5rem)] leading-[0.9] tracking-[-0.02em] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-4 sm:col-span-6">
+        <span className="col-span-10 font-serif text-[clamp(1.9rem,3.6vw,3.5rem)] leading-[0.95] tracking-[-0.02em] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-3 sm:col-span-6">
           {project.name}
           <motion.span
             className="ml-3 inline-block align-top font-sans text-[0.3em] text-muted"
@@ -127,10 +127,10 @@ function Row({
             transition={{ duration: 0.7, ease: EASE_OUT }}
             className="overflow-hidden"
           >
-            <div className="grid grid-cols-12 gap-x-4 gap-y-8 pb-12">
+            <div className="grid grid-cols-12 gap-x-4 gap-y-8 pb-10">
               <div className="col-span-12 sm:col-span-5 sm:col-start-2">
-                <p className="font-serif text-2xl leading-snug sm:text-3xl">{project.tagline}.</p>
-                <p className="mt-5 leading-relaxed text-fg/75">{project.description}</p>
+                <p className="font-serif text-xl leading-snug sm:text-2xl">{project.tagline}.</p>
+                <p className="mt-4 text-sm leading-relaxed text-fg/75">{project.description}</p>
                 <div className="mt-8 flex flex-wrap gap-6 text-sm">
                   {project.link && (
                     <a href={project.link} target="_blank" rel="noreferrer" className="link-draw text-fg">
@@ -180,15 +180,15 @@ export default function Work() {
   const finePointer = useFinePointer();
 
   return (
-    <section id="work" data-title="Work" className="relative border-t border-line px-5 py-28 sm:px-10 sm:py-36">
-      <div className="mb-16 grid gap-8 sm:mb-24 sm:grid-cols-12">
+    <section id="work" data-title="Work" className="relative border-t border-line px-5 py-20 sm:px-10 sm:py-28">
+      <div className="mb-12 grid gap-6 sm:mb-16 sm:grid-cols-12">
         <div className="sm:col-span-3">
           <SectionLabel index="02">Selected work</SectionLabel>
         </div>
         <div className="sm:col-span-9">
           <SplitReveal
             text="Things I've *built,* and shipped."
-            className="font-serif text-[clamp(3rem,8vw,8rem)] leading-[0.92] tracking-[-0.02em]"
+            className="font-serif text-[clamp(2.25rem,4.8vw,4.5rem)] leading-[0.95] tracking-[-0.02em]"
           />
           <p className="mt-6 max-w-md text-muted">
             Hover for a look, click for the details. Every one of these is live or on GitHub.

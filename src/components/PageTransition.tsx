@@ -58,7 +58,7 @@ export default function PageTransition({ children }: { children: React.ReactNode
                 animate={{ y: "0%" }}
                 exit={{ y: "-110%" }}
                 transition={{ duration: 0.5, delay: 0.2, ease: EASE_IN_OUT }}
-                className="font-serif text-[18vw] italic leading-[0.95] sm:text-[11vw]"
+                className="font-serif text-[13vw] italic leading-[0.95] sm:text-[6.5vw]"
               >
                 {title}
               </motion.p>

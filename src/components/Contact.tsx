@@ -16,9 +16,9 @@ const links = [
 type FormState = "idle" | "submitting" | "success" | "error";
 
 const fieldClass =
-  "peer w-full border-0 border-b border-line bg-transparent pb-3 pt-7 text-lg text-fg outline-none transition-colors placeholder:text-transparent focus:border-fg disabled:opacity-50";
+  "peer w-full border-0 border-b border-line bg-transparent pb-2.5 pt-6 text-base text-fg outline-none transition-colors placeholder:text-transparent focus:border-fg disabled:opacity-50";
 const labelClass =
-  "pointer-events-none absolute left-0 top-7 origin-left text-lg text-muted transition-all duration-300 peer-focus:top-0 peer-focus:text-xs peer-[:not(:placeholder-shown)]:top-0 peer-[:not(:placeholder-shown)]:text-xs";
+  "pointer-events-none absolute left-0 top-6 origin-left text-base text-muted transition-all duration-300 peer-focus:top-0 peer-focus:text-xs peer-[:not(:placeholder-shown)]:top-0 peer-[:not(:placeholder-shown)]:text-xs";
 
 function subscribeClock(cb: () => void) {
   const id = window.setInterval(cb, 15_000);
@@ -82,7 +82,7 @@ export default function Contact() {
   const busy = state === "submitting";
 
   return (
-    <section id="contact" data-title="Contact" className="relative overflow-hidden border-t border-line px-5 pt-28 sm:px-10 sm:pt-36">
+    <section id="contact" data-title="Contact" className="relative overflow-hidden border-t border-line px-5 pt-20 sm:px-10 sm:pt-28">
       <div className="grid gap-10 sm:grid-cols-12">
         <div className="sm:col-span-3">
           <SectionLabel index="05">Contact</SectionLabel>
@@ -90,12 +90,12 @@ export default function Contact() {
         <div className="sm:col-span-9">
           <SplitReveal
             text="Let's build something *real.*"
-            className="font-serif text-[clamp(3.5rem,10vw,10.5rem)] leading-[0.88] tracking-[-0.025em]"
+            className="font-serif text-[clamp(2.5rem,5.5vw,5.5rem)] leading-[0.92] tracking-[-0.025em]"
           />
         </div>
       </div>
 
-      <div className="mt-20 grid gap-x-6 gap-y-16 sm:grid-cols-12">
+      <div className="mt-14 grid gap-x-6 gap-y-12 sm:grid-cols-12">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -106,7 +106,7 @@ export default function Contact() {
           <p className="text-sm text-muted">Write to me</p>
           <a
             href={`mailto:${socials.email}`}
-            className="link-draw mt-2 inline-block font-serif text-[clamp(1.35rem,4.4vw,4.25rem)] italic leading-tight [overflow-wrap:anywhere]"
+            className="link-draw mt-2 inline-block font-serif text-[clamp(1.25rem,2.6vw,2.5rem)] italic leading-tight [overflow-wrap:anywhere]"
           >
             {socials.email}
           </a>
@@ -123,7 +123,7 @@ export default function Contact() {
           <ul className="mt-3">
             {links.map((l) => (
               <li key={l.label} className="border-b border-line">
-                <a href={l.href} target="_blank" rel="noreferrer" className="group flex items-center justify-between py-3 text-lg">
+                <a href={l.href} target="_blank" rel="noreferrer" className="group flex items-center justify-between py-2.5 text-base">
                   <span className="transition-transform duration-500 group-hover:translate-x-2">{l.label}</span>
                   <span className="text-muted transition-all duration-500 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-accent">
                     ↗
@@ -162,7 +162,7 @@ export default function Contact() {
               <button
                 type="submit"
                 disabled={busy}
-                className="group relative flex h-28 w-28 items-center justify-center overflow-hidden rounded-full border border-fg/30 text-sm disabled:opacity-60"
+                className="group relative flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border border-fg/30 text-sm disabled:opacity-60"
               >
                 <span className="absolute inset-0 translate-y-full rounded-full bg-accent transition-transform duration-500 ease-[cubic-bezier(0.65,0,0.35,1)] group-hover:translate-y-0" />
                 <span className="relative transition-colors duration-500 group-hover:text-bg">{busy ? "Sending…" : "Send"}</span>
@@ -176,7 +176,7 @@ export default function Contact() {
         </motion.form>
       </div>
 
-      <footer className="mt-32 border-t border-line pt-6">
+      <footer className="mt-24 border-t border-line pt-6">
         <div className="grid grid-cols-2 gap-6 text-sm text-muted sm:grid-cols-4">
           <p>© {new Date().getFullYear()} Kushagra Aggarwal</p>
           <p>
@@ -206,7 +206,7 @@ export default function Contact() {
           whileInView="shown"
           viewport={{ once: true, margin: "0px 0px -10% 0px" }}
           transition={{ staggerChildren: 0.05 }}
-          className="-mx-[0.02em] mt-10 flex select-none overflow-hidden whitespace-nowrap font-serif text-[calc((100vw-2.5rem)/3.1)] leading-[0.78] sm:text-[calc((100vw-5rem)/3.1)] tracking-[-0.035em]"
+          className="-mx-[0.02em] mt-10 flex select-none overflow-hidden whitespace-nowrap font-serif text-[calc((100vw-2.5rem)/3.1)] leading-[0.78] sm:text-[17vw] tracking-[-0.035em]"
         >
           {"Kushagra".split("").map((ch, i) => (
             <motion.span

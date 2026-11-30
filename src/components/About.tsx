@@ -24,14 +24,14 @@ export default function About() {
   const words = STATEMENT.split(" ");
 
   return (
-    <section id="about" data-title="About" className="relative border-t border-line px-5 py-28 sm:px-10 sm:py-40">
+    <section id="about" data-title="About" className="relative border-t border-line px-5 py-20 sm:px-10 sm:py-28">
       <div className="grid gap-10 sm:grid-cols-12">
         <div className="sm:col-span-3">
           <SectionLabel index="01">About</SectionLabel>
         </div>
         <p
           ref={ref}
-          className="font-serif text-[clamp(2.1rem,5.4vw,5.6rem)] leading-[1.02] tracking-[-0.015em] sm:col-span-9"
+          className="font-serif text-[clamp(1.6rem,3.3vw,3.25rem)] leading-[1.08] tracking-[-0.015em] sm:col-span-9"
         >
           {words.map((w, i) => (
             <Word key={i} word={w} progress={scrollYProgress} range={[i / words.length, (i + 1) / words.length]} />
