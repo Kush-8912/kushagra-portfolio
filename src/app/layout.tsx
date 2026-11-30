@@ -1,13 +1,21 @@
 import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
-import { Space_Grotesk, JetBrains_Mono } from "next/font/google";
+import { Instrument_Serif, Instrument_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import SmoothScroll from "@/components/SmoothScroll";
-import CustomCursor from "@/components/CustomCursor";
+import Cursor from "@/components/Cursor";
 import PageTransition from "@/components/PageTransition";
+import Preloader from "@/components/Preloader";
 
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
+const instrumentSerif = Instrument_Serif({
+  variable: "--font-instrument-serif",
+  weight: "400",
+  style: ["normal", "italic"],
+  subsets: ["latin"],
+});
+
+const instrumentSans = Instrument_Sans({
+  variable: "--font-instrument-sans",
   subsets: ["latin"],
 });
 
@@ -22,25 +30,26 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#050507",
+  themeColor: "#0f0e0c",
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const cookieStore = await cookies();
   const theme = cookieStore.get("theme")?.value === "light" ? "light" : "dark";
-  const bg = theme === "light" ? "#f6f6f8" : "#050507";
-  const fg = theme === "light" ? "#0c0c10" : "#f4f4f5";
+  const bg = theme === "light" ? "#efe9dd" : "#0f0e0c";
+  const fg = theme === "light" ? "#161411" : "#ebe5d9";
 
   return (
     <html
       lang="en"
-      className={`${spaceGrotesk.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${instrumentSerif.variable} ${instrumentSans.variable} ${jetbrainsMono.variable} h-full antialiased`}
       data-theme={theme === "light" ? "light" : undefined}
       style={{ backgroundColor: bg }}
     >
       <body className="min-h-full bg-bg text-fg" style={{ backgroundColor: bg, color: fg }}>
         <div className="noise-overlay" />
-        <CustomCursor />
+        <Preloader />
+        <Cursor />
         <SmoothScroll>
           <PageTransition>{children}</PageTransition>
         </SmoothScroll>

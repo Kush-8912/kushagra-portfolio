@@ -1,21 +1,24 @@
 # Kushagra Aggarwal — Portfolio
 
-Personal portfolio site, built with Next.js and a dark/light theme that switches with a circular wipe transition.
+Personal portfolio site, built with Next.js. Editorial design: warm ink and paper colours, Instrument Serif headlines, one accent colour, and a dark/light theme that switches with a circular wipe transition.
 
 **Live:** [kushagra-aggarwal.vercel.app](https://kushagra-aggarwal.vercel.app/)
 
 ## Features
 
-- **Hero** — typewriter name reveal over an animated particle field (Three.js / react-three-fiber)
-- **Projects, Journey, Skills** sections with scroll-triggered Framer Motion animations
-- **Dark / light theme toggle** using the View Transitions API for a circle-wipe effect, resolved server-side from a cookie so there's no flash on load
-- **Contact form** — submissions are stored in Supabase and trigger a thank-you email to the sender plus a notification email (via Gmail SMTP)
-- **Fully responsive** — mobile nav menu, adaptive layouts down to 320px
-- Smooth scrolling via Lenis, section transitions, custom cursor
+- **Liquid hero.** The name is redrawn into a WebGL shader (Three.js) driven by a small fluid simulation: letters ripple and smear behind the cursor, leave an accent-coloured trail when moved fast, rise out of noise on load, and melt upward as you scroll away. The real `<h1>` stays in the DOM for screen readers and SEO, and is shown as-is when WebGL or motion is unavailable.
+- **Preloader.** A counter curtain that lifts with a curved edge.
+- **About.** A statement that lights up word by word as you scroll.
+- **Work.** An index of projects with a floating screenshot that follows the cursor and tilts with its speed. Click a row to expand details, highlights and links.
+- **Journey.** A pinned section that scrolls sideways, with parallax outline years. It becomes a vertical list on small screens or with reduced motion.
+- **Toolbox.** Giant skill bands that speed up, reverse and lean with your scroll velocity.
+- **Contact form.** Submissions are stored in Supabase and trigger a thank-you email to the sender plus a notification email (via Gmail SMTP).
+- Curtain transitions between nav sections, an inverting custom cursor, magnetic buttons, a live Bengaluru clock, and smooth scrolling via Lenis.
+- **Accessibility.** Respects `prefers-reduced-motion` throughout. The layout is fully responsive down to 320px.
 
 ## Tech stack
 
-Next.js (App Router) · TypeScript · Tailwind CSS · Framer Motion · Three.js / React Three Fiber · Supabase · Nodemailer
+Next.js (App Router) · TypeScript · Tailwind CSS · Framer Motion · Three.js (custom GLSL) · Lenis · Supabase · Nodemailer
 
 ## Getting started
 

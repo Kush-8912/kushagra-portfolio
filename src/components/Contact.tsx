@@ -1,24 +1,53 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { motion } from "framer-motion";
-import { FaGithub, FaLinkedinIn, FaInstagram } from "react-icons/fa";
-import { FaXTwitter } from "react-icons/fa6";
-import { HiOutlineMail } from "react-icons/hi";
 import { socials } from "@/data/content";
+import { EASE_OUT } from "@/lib/intro";
+import { Magnetic, SectionLabel, SplitReveal } from "./ui";
 
 const links = [
-  { label: "GitHub", href: socials.github, icon: FaGithub, color: "var(--fg)" },
-  { label: "LinkedIn", href: socials.linkedin, icon: FaLinkedinIn, color: "#0a66c2" },
-  { label: "Email", href: `mailto:${socials.email}`, icon: HiOutlineMail, color: "#8b5cf6" },
-  { label: "Instagram", href: socials.instagram, icon: FaInstagram, color: "#e1306c" },
-  { label: "X", href: socials.x, icon: FaXTwitter, color: "var(--fg)" },
+  { label: "GitHub", href: socials.github },
+  { label: "LinkedIn", href: socials.linkedin },
+  { label: "X", href: socials.x },
+  { label: "Instagram", href: socials.instagram },
 ];
 
 type FormState = "idle" | "submitting" | "success" | "error";
 
 const fieldClass =
-  "rounded-lg border border-fg/15 bg-bg-soft px-4 py-3 text-sm text-fg placeholder:text-muted/50 outline-none transition-colors focus:border-accent-2 disabled:opacity-50";
+  "peer w-full border-0 border-b border-line bg-transparent pb-3 pt-7 text-lg text-fg outline-none transition-colors placeholder:text-transparent focus:border-fg disabled:opacity-50";
+const labelClass =
+  "pointer-events-none absolute left-0 top-7 origin-left text-lg text-muted transition-all duration-300 peer-focus:top-0 peer-focus:text-xs peer-[:not(:placeholder-shown)]:top-0 peer-[:not(:placeholder-shown)]:text-xs";
+
+function subscribeClock(cb: () => void) {
+  const id = window.setInterval(cb, 15_000);
+  return () => window.clearInterval(id);
+}
+function bengaluruTime() {
+  return new Intl.DateTimeFormat("en-IN", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Kolkata" }).format(new Date());
+}
+
+function Field({
+  id,
+  label,
+  textarea,
+  ...props
+}: { id: string; label: string; textarea?: boolean } & React.InputHTMLAttributes<HTMLInputElement> &
+  React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return (
+    <div className="relative">
+      {textarea ? (
+        <textarea id={id} placeholder={label} className={`${fieldClass} resize-none`} {...props} />
+      ) : (
+        <input id={id} placeholder={label} className={fieldClass} {...props} />
+      )}
+      <label htmlFor={id} className={labelClass}>
+        {label}
+      </label>
+    </div>
+  );
+}
 
 export default function Contact() {
   const [name, setName] = useState("");
@@ -26,6 +55,7 @@ export default function Contact() {
   const [message, setMessage] = useState("");
   const [state, setState] = useState<FormState>("idle");
   const [errorMsg, setErrorMsg] = useState("");
+  const time = useSyncExternalStore(subscribeClock, bengaluruTime, () => "");
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -49,182 +79,146 @@ export default function Contact() {
     }
   }
 
+  const busy = state === "submitting";
+
   return (
-    <section id="contact" className="relative px-6 py-32 sm:px-10">
-      <div className="mx-auto max-w-4xl text-center">
-        <motion.p
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          className="font-mono-custom mb-4 text-xs tracking-[0.3em] text-muted"
-        >
-          GET IN TOUCH
-        </motion.p>
-        <motion.h2
-          initial={{ opacity: 0, y: 20 }}
+    <section id="contact" data-title="Contact" className="relative overflow-hidden border-t border-line px-5 pt-28 sm:px-10 sm:pt-36">
+      <div className="grid gap-10 sm:grid-cols-12">
+        <div className="sm:col-span-3">
+          <SectionLabel index="05">Contact</SectionLabel>
+        </div>
+        <div className="sm:col-span-9">
+          <SplitReveal
+            text="Let's build something *real.*"
+            className="font-serif text-[clamp(3.5rem,10vw,10.5rem)] leading-[0.88] tracking-[-0.025em]"
+          />
+        </div>
+      </div>
+
+      <div className="mt-20 grid gap-x-6 gap-y-16 sm:grid-cols-12">
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-          className="text-5xl font-bold leading-[0.95] tracking-tighter sm:text-8xl"
+          transition={{ duration: 0.9, ease: EASE_OUT }}
+          className="sm:col-span-9 sm:col-start-4"
         >
-          Let&apos;s build
-          <br />
-          <span className="text-gradient">something real.</span>
-        </motion.h2>
+          <p className="text-sm text-muted">Write to me</p>
+          <a
+            href={`mailto:${socials.email}`}
+            className="link-draw mt-2 inline-block font-serif text-[clamp(1.35rem,4.4vw,4.25rem)] italic leading-tight [overflow-wrap:anywhere]"
+          >
+            {socials.email}
+          </a>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.9, ease: EASE_OUT }}
+          className="sm:col-span-3 sm:col-start-4"
+        >
+          <p className="text-sm text-muted">Elsewhere</p>
+          <ul className="mt-3">
+            {links.map((l) => (
+              <li key={l.label} className="border-b border-line">
+                <a href={l.href} target="_blank" rel="noreferrer" className="group flex items-center justify-between py-3 text-lg">
+                  <span className="transition-transform duration-500 group-hover:translate-x-2">{l.label}</span>
+                  <span className="text-muted transition-all duration-500 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-accent">
+                    ↗
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </motion.div>
 
         <motion.form
           onSubmit={handleSubmit}
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.1 }}
-          className="mx-auto mt-16 flex max-w-lg flex-col gap-4 text-left"
+          transition={{ duration: 0.9, delay: 0.1, ease: EASE_OUT }}
+          className="flex flex-col gap-6 sm:col-span-5 sm:col-start-8"
         >
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="flex flex-col gap-2">
-              <label htmlFor="contact-name" className="font-mono-custom text-[11px] tracking-[0.2em] text-muted">
-                NAME
-              </label>
-              <input
-                id="contact-name"
-                type="text"
-                required
-                maxLength={100}
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                disabled={state === "submitting"}
-                className={fieldClass}
-                placeholder="Your name"
-              />
-            </div>
-            <div className="flex flex-col gap-2">
-              <label htmlFor="contact-email" className="font-mono-custom text-[11px] tracking-[0.2em] text-muted">
-                EMAIL
-              </label>
-              <input
-                id="contact-email"
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                disabled={state === "submitting"}
-                className={fieldClass}
-                placeholder="you@example.com"
-              />
-            </div>
-          </div>
+          <p className="text-sm text-muted">Or leave a note here</p>
+          <Field id="contact-name" label="Your name" type="text" required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} disabled={busy} />
+          <Field id="contact-email" label="Email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} disabled={busy} />
+          <Field
+            id="contact-message"
+            label="What's on your mind?"
+            textarea
+            required
+            maxLength={2000}
+            rows={4}
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            disabled={busy}
+          />
 
-          <div className="flex flex-col gap-2">
-            <label htmlFor="contact-message" className="font-mono-custom text-[11px] tracking-[0.2em] text-muted">
-              MESSAGE
-            </label>
-            <textarea
-              id="contact-message"
-              required
-              maxLength={2000}
-              rows={5}
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              disabled={state === "submitting"}
-              className={`resize-none ${fieldClass}`}
-              placeholder="Want to collaborate, or just want to say hi? Tell me what's on your mind."
-            />
-          </div>
-
-          <motion.button
-            type="submit"
-            data-cursor-hover
-            disabled={state === "submitting"}
-            whileHover={{ scale: state === "submitting" ? 1 : 1.02 }}
-            whileTap={{ scale: state === "submitting" ? 1 : 0.98 }}
-            className="mt-2 rounded-lg bg-gradient-to-r from-accent via-accent-2 to-accent-3 px-6 py-3 text-sm font-semibold text-bg transition-opacity disabled:opacity-60"
-          >
-            {state === "submitting" ? "Sending…" : "Send message"}
-          </motion.button>
-
-          {state === "success" && (
-            <motion.p
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="font-mono-custom text-xs tracking-[0.1em] text-accent-2"
-            >
-              Message sent — check your inbox for a confirmation. I&apos;ll reply soon.
-            </motion.p>
-          )}
-          {state === "error" && (
-            <motion.p
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="font-mono-custom text-xs tracking-[0.1em] text-accent-3"
-            >
-              {errorMsg}
-            </motion.p>
-          )}
-        </motion.form>
-
-        <motion.p
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.15 }}
-          className="font-mono-custom mt-20 text-xs tracking-[0.3em] text-muted"
-        >
-          OR CONNECT WITH ME ON
-        </motion.p>
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="mt-6 flex flex-wrap items-center justify-center gap-5"
-        >
-          {links.map((l, i) => {
-            const Icon = l.icon;
-            return (
-              <motion.a
-                key={l.label}
-                href={l.href}
-                target="_blank"
-                rel="noreferrer"
-                data-cursor-hover
-                aria-label={l.label}
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: 0.05 * i }}
-                whileHover={{
-                  y: -10,
-                  rotate: [0, -8, 8, -4, 0],
-                  transition: { rotate: { duration: 0.5 }, y: { duration: 0.25 } },
-                }}
-                whileTap={{ scale: 0.9 }}
-                style={{ "--hc": l.color } as React.CSSProperties}
-                className="group relative flex h-16 w-16 items-center justify-center rounded-full border border-fg/15 bg-bg-soft"
+          <div className="mt-4 flex items-center gap-6">
+            <Magnetic strength={0.4}>
+              <button
+                type="submit"
+                disabled={busy}
+                className="group relative flex h-28 w-28 items-center justify-center overflow-hidden rounded-full border border-fg/30 text-sm disabled:opacity-60"
               >
-                <span
-                  className="pointer-events-none absolute inset-0 rounded-full opacity-0 blur-xl transition-opacity duration-300 group-hover:opacity-60"
-                  style={{ background: l.color }}
-                />
-                <span
-                  className="pointer-events-none absolute inset-0 rounded-full border opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-                  style={{ borderColor: l.color }}
-                />
-                <Icon className="relative z-10 h-6 w-6 text-fg/80 transition-colors duration-300 group-hover:text-[var(--hc)]" />
-                <span
-                  className="pointer-events-none absolute -bottom-8 whitespace-nowrap font-mono-custom text-[10px] tracking-[0.2em] text-muted opacity-0 transition-all duration-300 group-hover:-bottom-9 group-hover:opacity-100"
-                >
-                  {l.label.toUpperCase()}
-                </span>
-              </motion.a>
-            );
-          })}
-        </motion.div>
+                <span className="absolute inset-0 translate-y-full rounded-full bg-accent transition-transform duration-500 ease-[cubic-bezier(0.65,0,0.35,1)] group-hover:translate-y-0" />
+                <span className="relative transition-colors duration-500 group-hover:text-bg">{busy ? "Sending…" : "Send"}</span>
+              </button>
+            </Magnetic>
+            <div aria-live="polite" className="text-sm">
+              {state === "success" && <p className="text-fg">Sent. Check your inbox for a confirmation; I&apos;ll reply soon.</p>}
+              {state === "error" && <p className="text-accent">{errorMsg}</p>}
+            </div>
+          </div>
+        </motion.form>
       </div>
 
-      <footer className="mt-32 flex flex-col items-center gap-2 text-center text-xs text-muted/60">
-        <p className="font-mono-custom">designed &amp; built by Kushagra Aggarwal</p>
-        <p>© {new Date().getFullYear()}</p>
+      <footer className="mt-32 border-t border-line pt-6">
+        <div className="grid grid-cols-2 gap-6 text-sm text-muted sm:grid-cols-4">
+          <p>© {new Date().getFullYear()} Kushagra Aggarwal</p>
+          <p>
+            Bengaluru <span className="font-mono text-fg">{time || "--:--"}</span> IST
+          </p>
+          <div className="flex flex-col gap-1">
+            <a href="/resume.pdf" download className="link-draw w-fit text-fg">
+              Download résumé
+            </a>
+            <a href={socials.buyMeACoffee} target="_blank" rel="noreferrer" className="link-draw w-fit text-fg">
+              Buy me a coffee
+            </a>
+          </div>
+          <button
+            type="button"
+            onClick={() => window.__lenis?.scrollTo(0, { duration: 2 })}
+            className="link-draw w-fit justify-self-start text-fg sm:justify-self-end"
+          >
+            Back to top ↑
+          </button>
+        </div>
+
+        {/* Signature: the name, set huge, rising letter by letter off the bottom edge */}
+        <motion.p
+          aria-hidden
+          initial="hidden"
+          whileInView="shown"
+          viewport={{ once: true, margin: "0px 0px -10% 0px" }}
+          transition={{ staggerChildren: 0.05 }}
+          className="-mx-[0.02em] mt-10 flex select-none overflow-hidden whitespace-nowrap font-serif text-[32vw] leading-[0.78] tracking-[-0.035em]"
+        >
+          {"Kushagra".split("").map((ch, i) => (
+            <motion.span
+              key={i}
+              className="inline-block"
+              variants={{ hidden: { y: "100%" }, shown: { y: "8%" } }}
+              transition={{ duration: 1.1, ease: EASE_OUT }}
+            >
+              {ch}
+            </motion.span>
+          ))}
+        </motion.p>
       </footer>
     </section>
   );

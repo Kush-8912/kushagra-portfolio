@@ -1,33 +1,33 @@
 @import "tailwindcss";
 
+/* Ink on warm paper. One accent, used sparingly. */
 :root {
-  --bg: #050507;
-  --bg-soft: #0b0b10;
-  --fg: #f4f4f5;
-  --muted: #8b8b96;
-  --accent: #8b5cf6;
-  --accent-2: #22d3ee;
-  --accent-3: #f472b6;
+  --bg: #0f0e0c;
+  --bg-soft: #181714;
+  --fg: #ebe5d9;
+  --muted: #8f897d;
+  --line: rgba(235, 229, 217, 0.14);
+  --accent: #ff5b23;
 }
 
 :root[data-theme="light"] {
-  --bg: #f6f6f8;
-  --bg-soft: #ffffff;
-  --fg: #0c0c10;
-  --muted: #6b6b76;
-  --accent: #7c3aed;
-  --accent-2: #0891b2;
-  --accent-3: #db2777;
+  --bg: #efe9dd;
+  --bg-soft: #e6dfd0;
+  --fg: #161411;
+  --muted: #6b655a;
+  --line: rgba(22, 20, 17, 0.16);
+  --accent: #e0400c;
 }
 
 @theme inline {
   --color-bg: var(--bg);
+  --color-bg-soft: var(--bg-soft);
   --color-fg: var(--fg);
   --color-muted: var(--muted);
+  --color-line: var(--line);
   --color-accent: var(--accent);
-  --color-accent-2: var(--accent-2);
-  --color-accent-3: var(--accent-3);
-  --font-sans: var(--font-space-grotesk);
+  --font-serif: var(--font-instrument-serif);
+  --font-sans: var(--font-instrument-sans);
   --font-mono: var(--font-jetbrains-mono);
 }
 
@@ -51,57 +51,75 @@ body {
   color: var(--fg);
   font-family: var(--font-sans), sans-serif;
   overflow-x: hidden;
-  cursor: none;
   transition: background-color 0.4s ease, color 0.4s ease;
 }
 
-@media (pointer: coarse) {
+@media (pointer: fine) {
   body {
-    cursor: auto;
+    cursor: none;
+  }
+  input,
+  textarea {
+    cursor: text;
   }
 }
 
 ::selection {
   background: var(--accent);
-  color: #fff;
+  color: var(--bg);
 }
 
-.font-mono-custom {
-  font-family: var(--font-mono), monospace;
-}
-
-.text-gradient {
-  background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--accent-3));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
+/* Paper grain */
 .noise-overlay {
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 60;
-  opacity: 0.035;
+  opacity: 0.05;
   mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-@keyframes marquee-left {
+/* Underline that draws in from the left on hover */
+.link-draw {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.5s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.link-draw:hover,
+.link-draw:focus-visible {
+  background-size: 100% 1px;
+}
+
+/* If JS never runs, don't leave the preloader covering the page */
+@keyframes preloader-failsafe {
+  to {
+    visibility: hidden;
+  }
+}
+.preloader-failsafe {
+  animation: preloader-failsafe 0s 4s forwards;
+}
+
+/* Fallback hero reveal, used when WebGL isn't available */
+@keyframes rise {
   from {
-    transform: translateX(0);
+    transform: translateY(105%);
   }
   to {
-    transform: translateX(-50%);
+    transform: translateY(0);
   }
 }
 
-@keyframes marquee-right {
-  from {
-    transform: translateX(-50%);
+@keyframes pulse-dot {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 60%, transparent);
   }
-  to {
-    transform: translateX(0);
+  50% {
+    box-shadow: 0 0 0 6px transparent;
   }
 }
 
@@ -121,7 +139,16 @@ body {
 }
 
 ::view-transition-new(root) {
-  animation: theme-wipe 0.65s cubic-bezier(0.65, 0, 0.35, 1);
+  animation: theme-wipe 0.75s cubic-bezier(0.65, 0, 0.35, 1);
   mix-blend-mode: normal;
   z-index: 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

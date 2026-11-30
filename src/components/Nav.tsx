@@ -1,32 +1,51 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
-import { FaMugSaucer, FaFileArrowDown } from "react-icons/fa6";
+import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion";
 import { useSectionTransition } from "./PageTransition";
 import { socials } from "@/data/content";
+import { EASE_IN_OUT, EASE_OUT } from "@/lib/intro";
 import ThemeToggle from "./ThemeToggle";
 
 const links = [
-  { href: "#projects", label: "Projects" },
+  { href: "#about", label: "About" },
+  { href: "#work", label: "Work" },
   { href: "#journey", label: "Journey" },
-  { href: "#skills", label: "Skills" },
   { href: "#contact", label: "Contact" },
 ];
 
+function RollingLink({ label, active }: { label: string; active: boolean }) {
+  // The label rolls up to reveal an italic copy of itself on hover.
+  return (
+    <span className="relative block overflow-hidden">
+      <span className="block transition-transform duration-500 ease-[cubic-bezier(0.65,0,0.35,1)] group-hover:-translate-y-full">
+        {label}
+      </span>
+      <span className="absolute inset-0 block translate-y-full font-serif text-[1.1em] italic leading-none transition-transform duration-500 ease-[cubic-bezier(0.65,0,0.35,1)] group-hover:translate-y-0">
+        {label}
+      </span>
+      {active && <motion.span layoutId="nav-dot" className="absolute -left-3 top-1/2 h-1 w-1 -translate-y-1/2 rounded-full bg-current" />}
+    </span>
+  );
+}
+
 export default function Nav({ initialTheme }: { initialTheme: "light" | "dark" }) {
-  const { scrollYProgress } = useScroll();
-  const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
   const [activeHref, setActiveHref] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [hidden, setHidden] = useState(false);
   const navigate = useSectionTransition();
+  const { scrollY } = useScroll();
+
+  // Tuck the bar away while scrolling down; bring it back on the way up.
+  useMotionValueEvent(scrollY, "change", (y) => {
+    const prev = scrollY.getPrevious() ?? 0;
+    setHidden(y > 200 && y > prev);
+  });
 
   useEffect(() => {
-    const hero = document.querySelector("#home");
-    const sections = links
-      .map((l) => document.querySelector(l.href))
+    const sections = ["#home", ...links.map((l) => l.href)]
+      .map((h) => document.querySelector(h))
       .filter((el): el is Element => !!el);
-
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -36,21 +55,17 @@ export default function Nav({ initialTheme }: { initialTheme: "light" | "dark" }
       },
       { rootMargin: "-45% 0px -45% 0px" }
     );
-
-    if (hero) observer.observe(hero);
     sections.forEach((s) => observer.observe(s));
     return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
     if (!menuOpen) return;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = "";
-    };
+    window.__lenis?.stop();
+    return () => window.__lenis?.start();
   }, [menuOpen]);
 
-  function handleClick(e: React.MouseEvent<HTMLAnchorElement>, href: string) {
+  function go(e: React.MouseEvent<HTMLAnchorElement>, href: string) {
     e.preventDefault();
     setMenuOpen(false);
     navigate(href);
@@ -58,145 +73,82 @@ export default function Nav({ initialTheme }: { initialTheme: "light" | "dark" }
 
   return (
     <>
-      <motion.div
-        className="fixed left-0 top-0 z-50 h-[2px] w-full origin-left bg-gradient-to-r from-accent via-accent-2 to-accent-3"
-        style={{ scaleX: progress }}
-      />
-      <nav className="fixed top-0 z-40 flex w-full items-center justify-between px-6 py-6 sm:px-10">
-        <a
-          href="#"
-          data-cursor-hover
-          onClick={(e) => handleClick(e, "body")}
-          className="font-mono-custom text-sm tracking-[0.2em] text-fg"
-        >
-          KA<span className="text-accent">.</span>
+      <motion.nav
+        animate={{ y: hidden && !menuOpen ? "-110%" : "0%" }}
+        transition={{ duration: 0.5, ease: EASE_IN_OUT }}
+        className="fixed top-0 z-50 grid w-full grid-cols-2 items-center px-5 py-5 text-sm text-white mix-blend-difference sm:grid-cols-4 sm:px-10"
+      >
+        <a href="#" onClick={(e) => go(e, "body")} className="w-fit">
+          Kushagra Aggarwal
         </a>
 
-        <div className="hidden items-center gap-5 sm:flex">
-          <div className="relative flex gap-1 font-mono-custom text-xs tracking-[0.15em] text-muted sm:gap-2">
-            {links.map((l) => (
-              <a
-                key={l.href}
-                href={l.href}
-                data-cursor-hover
-                onClick={(e) => handleClick(e, l.href)}
-                className={`relative rounded-full px-3 py-1.5 transition-colors duration-300 ${
-                  activeHref === l.href ? "text-black" : "hover:text-fg"
-                }`}
-              >
-                {activeHref === l.href && (
-                  <motion.span
-                    layoutId="nav-pill"
-                    className="absolute inset-0 -z-10 rounded-full bg-gradient-to-r from-accent via-accent-2 to-accent-3"
-                    transition={{ type: "spring", stiffness: 400, damping: 32 }}
-                  />
-                )}
-                {l.label.toUpperCase()}
-              </a>
-            ))}
-          </div>
-
-          <a
-            href="/resume.pdf"
-            download
-            data-cursor-hover
-            className="flex items-center gap-2 rounded-full border border-fg/15 bg-bg-soft px-4 py-1.5 font-mono-custom text-xs tracking-[0.1em] text-fg/80 transition-colors hover:border-accent-2/60 hover:text-accent-2"
-          >
-            <FaFileArrowDown className="h-3.5 w-3.5" />
-            RESUME
-          </a>
-
-          <a
-            href={socials.buyMeACoffee}
-            target="_blank"
-            rel="noreferrer"
-            data-cursor-hover
-            className="flex items-center gap-2 rounded-full border border-fg/15 bg-bg-soft px-4 py-1.5 font-mono-custom text-xs tracking-[0.1em] text-fg/80 transition-colors hover:border-accent-3/60 hover:text-accent-3"
-          >
-            <FaMugSaucer className="h-3.5 w-3.5" />
-            BUY ME A COFFEE
-          </a>
+        <div className="hidden gap-6 sm:col-span-2 sm:flex sm:justify-center">
+          {links.map((l) => (
+            <a key={l.href} href={l.href} onClick={(e) => go(e, l.href)} className="group">
+              <RollingLink label={l.label} active={activeHref === l.href} />
+            </a>
+          ))}
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center justify-end gap-6">
+          <a href="/resume.pdf" download className="group hidden sm:block">
+            <RollingLink label="Résumé" active={false} />
+          </a>
           <ThemeToggle initialTheme={initialTheme} />
-
           <button
             type="button"
-            data-cursor-hover
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((v) => !v)}
-            className="relative z-50 flex h-9 w-9 flex-col items-center justify-center gap-[5px] sm:hidden"
+            className="sm:hidden"
           >
-            <motion.span
-              animate={{ rotate: menuOpen ? 45 : 0, y: menuOpen ? 6 : 0 }}
-              className="h-px w-6 bg-fg"
-            />
-            <motion.span
-              animate={{ opacity: menuOpen ? 0 : 1 }}
-              className="h-px w-6 bg-fg"
-            />
-            <motion.span
-              animate={{ rotate: menuOpen ? -45 : 0, y: menuOpen ? -6 : 0 }}
-              className="h-px w-6 bg-fg"
-            />
+            {menuOpen ? "Close" : "Menu"}
           </button>
         </div>
-      </nav>
+      </motion.nav>
 
       <AnimatePresence>
         {menuOpen && (
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}
-            className="fixed inset-0 z-30 flex flex-col items-center justify-center gap-8 bg-bg/98 backdrop-blur-md sm:hidden"
+            initial={{ clipPath: "inset(0% 0% 100% 0%)" }}
+            animate={{ clipPath: "inset(0% 0% 0% 0%)" }}
+            exit={{ clipPath: "inset(0% 0% 100% 0%)" }}
+            transition={{ duration: 0.7, ease: EASE_IN_OUT }}
+            className="fixed inset-0 z-40 flex flex-col justify-between bg-fg px-5 pb-8 pt-24 text-bg sm:hidden"
           >
-            {links.map((l, i) => (
-              <motion.a
-                key={l.href}
-                href={l.href}
-                data-cursor-hover
-                onClick={(e) => handleClick(e, l.href)}
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.08 * i, duration: 0.4 }}
-                className={`font-mono-custom text-2xl tracking-[0.15em] ${
-                  activeHref === l.href ? "text-gradient" : "text-fg"
-                }`}
-              >
-                {l.label.toUpperCase()}
-              </motion.a>
-            ))}
-
-            <motion.a
-              href="/resume.pdf"
-              download
-              data-cursor-hover
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.08 * links.length, duration: 0.4 }}
-              className="mt-4 flex items-center gap-2 rounded-full border border-fg/15 bg-bg-soft px-5 py-2.5 font-mono-custom text-sm tracking-[0.1em] text-fg/80"
+            <ul>
+              {links.map((l, i) => (
+                <li key={l.href} className="overflow-hidden border-b border-bg/15">
+                  <motion.a
+                    href={l.href}
+                    onClick={(e) => go(e, l.href)}
+                    initial={{ y: "100%" }}
+                    animate={{ y: "0%" }}
+                    transition={{ delay: 0.25 + 0.07 * i, duration: 0.8, ease: EASE_OUT }}
+                    className="flex items-baseline justify-between py-3 font-serif text-6xl"
+                  >
+                    {l.label}
+                    <span className="font-mono text-xs text-bg/50">0{i + 1}</span>
+                  </motion.a>
+                </li>
+              ))}
+            </ul>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.6 }}
+              className="flex flex-col gap-2 text-base"
             >
-              <FaFileArrowDown className="h-4 w-4" />
-              RESUME
-            </motion.a>
-
-            <motion.a
-              href={socials.buyMeACoffee}
-              target="_blank"
-              rel="noreferrer"
-              data-cursor-hover
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.08 * (links.length + 1), duration: 0.4 }}
-              className="flex items-center gap-2 rounded-full border border-fg/15 bg-bg-soft px-5 py-2.5 font-mono-custom text-sm tracking-[0.1em] text-fg/80"
-            >
-              <FaMugSaucer className="h-4 w-4" />
-              BUY ME A COFFEE
-            </motion.a>
+              <a href="/resume.pdf" download>
+                Download résumé ↓
+              </a>
+              <a href={socials.buyMeACoffee} target="_blank" rel="noreferrer">
+                Buy me a coffee ↗
+              </a>
+              <a href={socials.github} target="_blank" rel="noreferrer">
+                GitHub ↗
+              </a>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
