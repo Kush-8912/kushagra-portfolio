@@ -4,6 +4,8 @@
 declare global {
   interface Window {
     __introDone?: boolean;
+    /** Until this timestamp, a nav-triggered jump is in progress. */
+    __navJumpUntil?: number;
   }
 }
 

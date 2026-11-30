@@ -36,28 +36,23 @@ export default function Nav({ initialTheme }: { initialTheme: "light" | "dark" }
   const navigate = useSectionTransition();
   const { scrollY } = useScroll();
 
-  // Tuck the bar away while scrolling down; bring it back on the way up.
   useMotionValueEvent(scrollY, "change", (y) => {
+    // Tuck the bar away while scrolling down; bring it back on the way up.
+    // Nav-triggered jumps don't count, or the bar would vanish right after a click.
+    const jumping = performance.now() < (window.__navJumpUntil ?? 0);
     const prev = scrollY.getPrevious() ?? 0;
-    setHidden(y > 200 && y > prev);
-  });
+    setHidden(!jumping && y > 200 && y > prev);
 
-  useEffect(() => {
-    const sections = ["#home", ...links.map((l) => l.href)]
-      .map((h) => document.querySelector(h))
-      .filter((el): el is Element => !!el);
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          setActiveHref(entry.target.id === "home" ? null : `#${entry.target.id}`);
-        });
-      },
-      { rootMargin: "-45% 0px -45% 0px" }
-    );
-    sections.forEach((s) => observer.observe(s));
-    return () => observer.disconnect();
-  }, []);
+    // Active section = whichever one spans the middle of the screen. Looked
+    // up fresh each time, since some sections swap their element after mount.
+    const mid = window.innerHeight / 2;
+    let active: string | null = null;
+    for (const l of links) {
+      const r = document.querySelector(l.href)?.getBoundingClientRect();
+      if (r && r.top <= mid && r.bottom >= mid) active = l.href;
+    }
+    setActiveHref(active);
+  });
 
   useEffect(() => {
     if (!menuOpen) return;

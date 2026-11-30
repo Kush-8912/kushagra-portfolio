@@ -206,7 +206,7 @@ export default function Contact() {
           whileInView="shown"
           viewport={{ once: true, margin: "0px 0px -10% 0px" }}
           transition={{ staggerChildren: 0.05 }}
-          className="-mx-[0.02em] mt-10 flex select-none overflow-hidden whitespace-nowrap font-serif text-[32vw] leading-[0.78] tracking-[-0.035em]"
+          className="-mx-[0.02em] mt-10 flex select-none overflow-hidden whitespace-nowrap font-serif text-[calc((100vw-2.5rem)/3.1)] leading-[0.78] sm:text-[calc((100vw-5rem)/3.1)] tracking-[-0.035em]"
         >
           {"Kushagra".split("").map((ch, i) => (
             <motion.span

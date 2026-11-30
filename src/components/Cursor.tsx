@@ -1,70 +1,134 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { motion, useMotionValue, useSpring } from "framer-motion";
+import { useEffect, useRef } from "react";
+import { useFinePointer } from "@/lib/useFinePointer";
 
-// A small inverting dot. Grows over links; shows a word over anything with
-// data-cursor="Word".
+type Mode = "default" | "link" | "label" | "text" | "hidden";
+
+/**
+ * A precise dot that sits exactly on the pointer, plus a ring that trails
+ * it. Over links the ring swells; over anything with data-cursor="Word" it
+ * becomes an accent disc carrying that word; over text fields it gets out
+ * of the way for the native caret.
+ *
+ * Everything runs through refs and CSS (no React re-renders per frame),
+ * and it only exists on devices with a real mouse.
+ */
 export default function Cursor() {
-  const [visible, setVisible] = useState(false);
-  const [mode, setMode] = useState<"idle" | "link" | "label">("idle");
-  const [label, setLabel] = useState("");
-  const x = useMotionValue(-100);
-  const y = useMotionValue(-100);
-  const sx = useSpring(x, { damping: 28, stiffness: 420, mass: 0.35 });
-  const sy = useSpring(y, { damping: 28, stiffness: 420, mass: 0.35 });
+  const enabled = useFinePointer();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const dotRef = useRef<HTMLDivElement>(null);
+  const ringRef = useRef<HTMLDivElement>(null);
+  const labelRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    if (!window.matchMedia("(pointer: fine)").matches) return;
+    if (!enabled) return;
+    const root = rootRef.current!;
+    const dot = dotRef.current!;
+    const ring = ringRef.current!;
+    const labelEl = labelRef.current!;
+    const html = document.documentElement;
+    html.classList.add("custom-cursor");
 
-    function move(e: PointerEvent) {
-      setVisible(true);
-      x.set(e.clientX);
-      y.set(e.clientY);
-    }
-    function over(e: Event) {
-      const target = e.target as HTMLElement;
-      const labelled = target.closest<HTMLElement>("[data-cursor]");
-      if (labelled) {
-        setMode("label");
-        setLabel(labelled.dataset.cursor ?? "");
-        return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const pos = { x: -100, y: -100 };
+    const trail = { x: -100, y: -100 };
+    let shown = false;
+    let mode: Mode = "default";
+    let last = performance.now();
+    let raf = 0;
+
+    function setMode(next: Mode, label = "") {
+      if (next === "label" && labelEl.textContent !== label) labelEl.textContent = label;
+      if (next !== mode) {
+        mode = next;
+        root.dataset.mode = next;
       }
-      setMode(target.closest("a, button, label, [data-cursor-hover]") ? "link" : "idle");
     }
-    function leave() {
-      setVisible(false);
-    }
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerover", over);
-    // Labels can change on click (Open -> Close), so re-read after React updates.
-    const afterClick = (e: Event) => requestAnimationFrame(() => over(e));
-    window.addEventListener("click", afterClick);
-    document.documentElement.addEventListener("pointerleave", leave);
-    return () => {
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerover", over);
-      window.removeEventListener("click", afterClick);
-      document.documentElement.removeEventListener("pointerleave", leave);
-    };
-  }, [x, y]);
 
-  const size = mode === "label" ? 88 : mode === "link" ? 44 : 12;
+    function read(target: Element | null) {
+      if (!target) return setMode("hidden");
+      if (target.closest("input, textarea, select, [contenteditable='true']")) return setMode("text");
+      const labelled = target.closest<HTMLElement>("[data-cursor]");
+      if (labelled) return setMode("label", labelled.dataset.cursor ?? "");
+      if (target.closest("a, button, label, summary, [role='button']")) return setMode("link");
+      setMode("default");
+    }
+
+    function show() {
+      if (shown) return;
+      shown = true;
+      trail.x = pos.x;
+      trail.y = pos.y;
+      root.dataset.visible = "true";
+    }
+
+    function onMove(e: PointerEvent) {
+      if (e.pointerType !== "mouse") return;
+      pos.x = e.clientX;
+      pos.y = e.clientY;
+      show();
+      read(e.target as Element);
+    }
+    // Content moves under a still mouse while scrolling, so re-check what's beneath it.
+    function onScroll() {
+      if (shown) read(document.elementFromPoint(pos.x, pos.y));
+    }
+    function onDown() {
+      root.dataset.pressed = "true";
+    }
+    function onUp() {
+      delete root.dataset.pressed;
+      // Labels can change on click (Open -> Close); re-read once React has updated.
+      requestAnimationFrame(() => read(document.elementFromPoint(pos.x, pos.y)));
+    }
+    function onLeave() {
+      shown = false;
+      root.dataset.visible = "false";
+    }
+
+    function tick(now: number) {
+      const dt = Math.min((now - last) / 16.67, 4);
+      last = now;
+      const k = reduce ? 1 : 1 - Math.pow(1 - 0.2, dt);
+      trail.x += (pos.x - trail.x) * k;
+      trail.y += (pos.y - trail.y) * k;
+      dot.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`;
+      ring.style.transform = `translate3d(${trail.x}px, ${trail.y}px, 0)`;
+      raf = requestAnimationFrame(tick);
+    }
+    raf = requestAnimationFrame(tick);
+
+    window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("pointerdown", onDown);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("blur", onLeave);
+    html.addEventListener("mouseleave", onLeave);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      html.classList.remove("custom-cursor");
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("blur", onLeave);
+      html.removeEventListener("mouseleave", onLeave);
+    };
+  }, [enabled]);
+
+  if (!enabled) return null;
 
   return (
-    <motion.div
-      aria-hidden
-      className="pointer-events-none fixed left-0 top-0 z-[100] flex items-center justify-center rounded-full bg-white mix-blend-difference"
-      style={{ x: sx, y: sy, translateX: "-50%", translateY: "-50%" }}
-      animate={{ width: size, height: size, opacity: visible ? 1 : 0 }}
-      transition={{ type: "spring", stiffness: 380, damping: 28 }}
-    >
-      <motion.span
-        animate={{ opacity: mode === "label" ? 1 : 0, scale: mode === "label" ? 1 : 0.6 }}
-        className="font-serif text-lg italic text-black"
-      >
-        {label}
-      </motion.span>
-    </motion.div>
+    <div ref={rootRef} aria-hidden data-mode="default" data-visible="false" className="cursor">
+      <div ref={ringRef} className="cursor-ring">
+        <span className="cursor-ring-shape" />
+        <span ref={labelRef} className="cursor-label" />
+      </div>
+      <div ref={dotRef} className="cursor-dot">
+        <span className="cursor-dot-shape" />
+      </div>
+    </div>
   );
 }

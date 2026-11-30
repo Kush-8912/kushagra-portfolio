@@ -19,6 +19,8 @@ export default function PageTransition({ children }: { children: React.ReactNode
   const navigate = useCallback((href: string) => {
     const target = href === "body" ? document.body : document.querySelector<HTMLElement>(href);
     if (!target || busy.current) return;
+    // Keep the nav on screen through the jump instead of reading it as a scroll down.
+    window.__navJumpUntil = performance.now() + 1800;
 
     if (prefersReducedMotion()) {
       window.__lenis?.scrollTo(target, { immediate: true });
