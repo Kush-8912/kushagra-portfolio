@@ -111,9 +111,10 @@ type Props = {
   container: React.RefObject<HTMLElement | null>;
   title: React.RefObject<HTMLElement | null>;
   onReady: () => void;
+  onLost: () => void;
 };
 
-export default function LiquidTitle({ container, title, onReady }: Props) {
+export default function LiquidTitle({ container, title, onReady, onLost }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -312,6 +313,13 @@ export default function LiquidTitle({ container, title, onReady }: Props) {
       }
     }
 
+    function onContextLost(e: Event) {
+      e.preventDefault();
+      cancelAnimationFrame(raf);
+      onLost();
+    }
+    canvas.addEventListener("webglcontextlost", onContextLost);
+
     let cancelled = false;
     document.fonts.ready.then(() => {
       if (cancelled) return;
@@ -323,6 +331,7 @@ export default function LiquidTitle({ container, title, onReady }: Props) {
 
     return () => {
       cancelled = true;
+      canvas.removeEventListener("webglcontextlost", onContextLost);
       offIntro();
       cancelAnimationFrame(raf);
       window.clearTimeout(resizeTimer);
@@ -338,7 +347,7 @@ export default function LiquidTitle({ container, title, onReady }: Props) {
       quad.dispose();
       renderer.dispose();
     };
-  }, [container, title, onReady]);
+  }, [container, title, onReady, onLost]);
 
   return <canvas ref={canvasRef} aria-hidden className="pointer-events-none absolute inset-0 h-full w-full" />;
 }

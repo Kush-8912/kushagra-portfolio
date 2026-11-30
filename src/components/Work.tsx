@@ -5,6 +5,7 @@ import Image from "next/image";
 import { AnimatePresence, motion, useMotionValue, useSpring, useTransform, useVelocity } from "framer-motion";
 import { projects, type Project } from "@/data/content";
 import { EASE_OUT } from "@/lib/intro";
+import { useFinePointer } from "@/lib/useFinePointer";
 import { SectionLabel, SplitReveal } from "./ui";
 
 /**
@@ -29,10 +30,17 @@ function FloatingPreview({ active, show }: { active: number; show: boolean }) {
     return () => window.removeEventListener("pointermove", move);
   }, [x, y]);
 
+  // Appear right under the pointer rather than flying in from wherever it last was.
+  useEffect(() => {
+    if (!show) return;
+    sx.jump(x.get());
+    sy.jump(y.get());
+  }, [show, sx, sy, x, y]);
+
   return (
     <motion.div
       aria-hidden
-      className="pointer-events-none fixed left-0 top-0 z-40 hidden h-[17rem] w-[24rem] md:block"
+      className="pointer-events-none fixed left-0 top-0 z-40 h-[17rem] w-[24rem]"
       style={{ x: sx, y: sy, rotate, skewX, translateX: "-50%", translateY: "-50%" }}
       animate={{ scale: show ? 1 : 0, opacity: show ? 1 : 0 }}
       transition={{ duration: 0.45, ease: EASE_OUT }}
@@ -83,7 +91,7 @@ function Row({
       <button
         type="button"
         onClick={onToggle}
-        onPointerEnter={onEnter}
+        onPointerEnter={(e) => e.pointerType === "mouse" && onEnter()}
         aria-expanded={open}
         aria-controls={`work-${project.slug}`}
         data-cursor={open ? "Close" : "Open"}
@@ -152,7 +160,7 @@ function Row({
                   ))}
                 </ul>
                 <p className="mt-5 font-mono text-xs leading-relaxed text-muted">{project.stack.join(" / ")}</p>
-                <div className="relative mt-8 aspect-[16/10] overflow-hidden bg-bg-soft md:hidden">
+                <div className="relative mt-8 aspect-[16/10] overflow-hidden bg-bg-soft [@media(hover:hover)_and_(pointer:fine)]:hidden">
                   <Image src={project.image} alt={`${project.name} screenshot`} fill sizes="100vw" className="object-cover object-top" />
                 </div>
               </div>
@@ -169,6 +177,7 @@ export default function Work() {
   const [lastHovered, setLastHovered] = useState(0);
   const [open, setOpen] = useState<string | null>(null);
   const listRef = useRef<HTMLUListElement>(null);
+  const finePointer = useFinePointer();
 
   return (
     <section id="work" data-title="Work" className="relative border-t border-line px-5 py-28 sm:px-10 sm:py-36">
@@ -204,7 +213,7 @@ export default function Work() {
         ))}
       </ul>
 
-      <FloatingPreview active={hovered ?? lastHovered} show={hovered !== null && open === null} />
+      {finePointer && <FloatingPreview active={hovered ?? lastHovered} show={hovered !== null && open === null} />}
     </section>
   );
 }

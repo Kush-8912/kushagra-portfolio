@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* Needed for lenis.stop() to actually lock scrolling (preloader, mobile menu). */
+@import "lenis/dist/lenis.css";
 
 /* Ink on warm paper. One accent, used sparingly. */
 :root {
@@ -54,14 +56,98 @@ body {
   transition: background-color 0.4s ease, color 0.4s ease;
 }
 
-@media (pointer: fine) {
-  body {
-    cursor: none;
-  }
-  input,
-  textarea {
-    cursor: text;
-  }
+/* Custom cursor. The class is only added by the Cursor component on mouse
+   devices, so if JS fails the native cursor stays. */
+html.custom-cursor,
+html.custom-cursor * {
+  cursor: none !important;
+}
+html.custom-cursor :is(input, textarea, select, [contenteditable="true"]) {
+  cursor: text !important;
+}
+
+.cursor {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  --ring-scale: 1;
+  --press: 1;
+}
+.cursor-dot,
+.cursor-ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+}
+.cursor-dot-shape {
+  display: block;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 9999px;
+  background: var(--fg);
+  transition: opacity 0.2s, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.cursor-ring-shape {
+  display: block;
+  width: 36px;
+  height: 36px;
+  margin: -18px 0 0 -18px;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--fg) 40%, transparent);
+  transform: scale(calc(var(--ring-scale) * var(--press)));
+  transition:
+    transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.3s,
+    border-color 0.3s,
+    opacity 0.25s;
+}
+.cursor-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: -50% -50%;
+  white-space: nowrap;
+  font-family: var(--font-serif), serif;
+  font-style: italic;
+  font-size: 1.05rem;
+  color: var(--bg);
+  opacity: 0;
+  scale: 0.6;
+  transition: opacity 0.25s, scale 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cursor[data-pressed="true"] {
+  --press: 0.8;
+}
+.cursor[data-mode="link"] {
+  --ring-scale: 1.55;
+}
+.cursor[data-mode="link"] .cursor-ring-shape {
+  border-color: var(--fg);
+  background: color-mix(in srgb, var(--fg) 8%, transparent);
+}
+.cursor[data-mode="label"] {
+  --ring-scale: 2.5;
+}
+.cursor[data-mode="label"] .cursor-ring-shape {
+  border-color: transparent;
+  background: var(--accent);
+}
+.cursor[data-mode="label"] .cursor-label {
+  opacity: 1;
+  scale: 1;
+}
+.cursor[data-mode="label"] .cursor-dot-shape {
+  opacity: 0;
+  transform: scale(0);
+}
+.cursor[data-mode="text"] :is(.cursor-dot-shape, .cursor-ring-shape),
+.cursor[data-mode="hidden"] :is(.cursor-dot-shape, .cursor-ring-shape),
+.cursor[data-visible="false"] :is(.cursor-dot-shape, .cursor-ring-shape, .cursor-label) {
+  opacity: 0;
 }
 
 ::selection {

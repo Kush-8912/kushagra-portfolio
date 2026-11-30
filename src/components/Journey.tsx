@@ -9,16 +9,18 @@ import { SectionLabel, SplitReveal } from "./ui";
 const stops = [...timeline].reverse(); // oldest first, left to right
 
 function Stop({ entry, index, progress }: { entry: TimelineEntry; index: number; progress: MotionValue<number> }) {
-  // The big year drifts against the scroll, so it reads as sitting deeper.
-  const drift = useTransform(progress, [0, 1], ["35%", "-35%"]);
+  // The big year drifts against the scroll while its own panel crosses the
+  // screen, so it reads as sitting deeper. Clipped to the panel.
+  const span = stops.length + 1;
+  const drift = useTransform(progress, [index / span, (index + 2) / span], ["18%", "-18%"]);
   const [from, to] = entry.period.split(/\s*—\s*/);
   return (
-    <article className="relative flex h-full w-[78vw] shrink-0 flex-col justify-between border-l border-line px-6 py-10 sm:w-[46vw] lg:w-[38vw] lg:px-10">
+    <article className="relative flex h-full w-[78vw] shrink-0 flex-col justify-between overflow-hidden border-l border-line px-6 py-10 sm:w-[52vw] lg:w-[42vw] lg:px-10">
       <span className="font-mono text-xs text-muted">{String(index + 1).padStart(2, "0")}</span>
       <motion.p
         aria-hidden
         style={{ x: drift }}
-        className="pointer-events-none select-none font-serif text-[clamp(7rem,17vw,17rem)] leading-none tracking-[-0.04em] text-transparent [-webkit-text-stroke:1px_var(--muted)]"
+        className="pointer-events-none select-none whitespace-nowrap font-serif text-[clamp(6rem,14vw,15rem)] leading-none tracking-[-0.04em] text-transparent [-webkit-text-stroke:1px_var(--muted)]"
       >
         {from}
       </motion.p>
@@ -87,7 +89,7 @@ function Horizontal() {
             <Stop key={t.title} entry={t} index={i} progress={smooth} />
           ))}
 
-          <article className="flex h-full w-[85vw] shrink-0 flex-col justify-end border-l border-line bg-fg px-6 py-10 text-bg sm:w-[50vw] lg:px-10">
+          <article className="flex h-full w-[85vw] shrink-0 flex-col justify-end overflow-hidden border-l border-line bg-fg px-6 pb-20 pt-10 text-bg sm:w-[50vw] lg:px-10">
             <p className="text-sm text-bg/60">Along the way</p>
             <ul className="mt-6 flex flex-col">
               {achievements.map((a) => (

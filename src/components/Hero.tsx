@@ -24,6 +24,11 @@ export default function Hero() {
   }, []);
 
   const handleReady = useCallback(() => setLiquid(true), []);
+  // If the GPU drops the context (common when a phone backgrounds the tab), fall back to plain text.
+  const handleLost = useCallback(() => {
+    setLiquid(false);
+    setUseWebGL(false);
+  }, []);
 
   const fade = (delay: number) => ({
     initial: { opacity: 0, y: 14 },
@@ -38,7 +43,7 @@ export default function Hero() {
       data-title="Index"
       className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden px-5 pb-8 pt-24 sm:px-10 sm:pt-28"
     >
-      {useWebGL && <LiquidTitle container={sectionRef} title={titleRef} onReady={handleReady} />}
+      {useWebGL && <LiquidTitle container={sectionRef} title={titleRef} onReady={handleReady} onLost={handleLost} />}
 
       <motion.div {...fade(0.5)} className="relative z-10 grid grid-cols-2 gap-6 text-sm text-muted sm:grid-cols-4">
         <p>
@@ -102,7 +107,7 @@ export default function Hero() {
           19, from Delhi. I build software where the hard part is invisible: seats that can&apos;t be
           double-sold, gestures that become sentences, tools that remember what you read.
         </motion.p>
-        <motion.div {...fade(0.8)} className="hidden text-sm text-muted sm:block">
+        <motion.div {...fade(0.8)} className="hidden text-sm text-muted sm:block [@media(hover:none)]:invisible">
           Move your cursor
           <br />
           across the name
