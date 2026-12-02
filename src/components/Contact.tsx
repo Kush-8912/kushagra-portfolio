@@ -605,7 +605,7 @@ export default function Contact() {
             transition={{ duration: 0.9, delay: 0.5, ease: EASE_OUT }}
             className="max-w-[19rem] text-balance text-sm leading-relaxed text-muted sm:pb-[2.2vw] sm:text-right"
           >
-            Designed and built by hand in Bengaluru. Set in Instrument Serif and Instrument Sans.
+            Designed and built by hand in Bengaluru.
           </motion.p>
         </div>
       </footer>
