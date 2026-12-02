@@ -46,7 +46,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       data-theme={theme === "light" ? "light" : undefined}
       style={{ backgroundColor: bg }}
     >
-      <body className="min-h-full bg-bg text-fg" style={{ backgroundColor: bg, color: fg }}>
+      <body className="min-h-full bg-bg text-[0.9375rem] text-fg" style={{ backgroundColor: bg, color: fg }}>
         <div className="noise-overlay" />
         <Preloader />
         <Cursor />

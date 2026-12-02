@@ -20,7 +20,7 @@ function Stop({ entry, index, progress }: { entry: TimelineEntry; index: number;
       <motion.p
         aria-hidden
         style={{ x: drift }}
-        className="pointer-events-none select-none whitespace-nowrap font-serif text-[clamp(4rem,8.5vw,8.5rem)] leading-none tracking-[-0.04em] text-transparent [-webkit-text-stroke:1px_var(--muted)]"
+        className="pointer-events-none select-none whitespace-nowrap font-serif text-[clamp(3rem,6.5vw,6.5rem)] leading-none tracking-[-0.04em] text-transparent [-webkit-text-stroke:1px_var(--muted)]"
       >
         {from}
       </motion.p>
@@ -34,7 +34,7 @@ function Stop({ entry, index, progress }: { entry: TimelineEntry; index: number;
             </span>
           )}
         </p>
-        <h3 className="mt-2 font-serif text-2xl leading-tight sm:text-3xl">{entry.title}</h3>
+        <h3 className="mt-2 font-serif text-xl leading-tight sm:text-2xl">{entry.title}</h3>
         <p className="mt-2 text-muted">{entry.place}</p>
       </div>
     </article>
@@ -79,7 +79,7 @@ function Horizontal() {
             <div>
               <SplitReveal
                 text="How I got *here.*"
-                className="font-serif text-[clamp(2.5rem,5.5vw,5.5rem)] leading-[0.92] tracking-[-0.025em]"
+                className="font-serif text-[clamp(1.9rem,3.8vw,3.5rem)] leading-[0.92] tracking-[-0.025em]"
               />
               <p className="mt-6 max-w-sm text-muted">Delhi to Bengaluru, 2016 to now. Keep scrolling, it moves sideways.</p>
             </div>
@@ -93,7 +93,7 @@ function Horizontal() {
             <p className="text-sm text-bg/60">Along the way</p>
             <ul className="mt-6 flex flex-col">
               {achievements.map((a) => (
-                <li key={a} className="border-t border-bg/20 py-4 font-serif text-xl leading-snug sm:text-2xl">
+                <li key={a} className="border-t border-bg/20 py-4 font-serif text-lg leading-snug sm:text-xl">
                   {a}
                 </li>
               ))}
@@ -117,7 +117,7 @@ function Vertical() {
   return (
     <section id="journey" data-title="Journey" className="relative border-t border-line px-5 py-20 sm:px-10">
       <SectionLabel index="03">Journey</SectionLabel>
-      <SplitReveal text="How I got *here.*" className="mt-8 font-serif text-[clamp(2.25rem,10vw,4rem)] leading-[0.95] tracking-[-0.025em]" />
+      <SplitReveal text="How I got *here.*" className="mt-8 font-serif text-[clamp(1.9rem,8vw,3rem)] leading-[0.95] tracking-[-0.025em]" />
       <ol className="mt-12 border-t border-line">
         {stops.map((t, i) => (
           <motion.li
@@ -128,9 +128,9 @@ function Vertical() {
             transition={{ duration: 0.8, delay: i * 0.05, ease: EASE_OUT }}
             className="grid grid-cols-[4.5rem_1fr] gap-4 border-b border-line py-8"
           >
-            <span className="font-serif text-2xl italic text-muted">{t.period.slice(0, 4)}</span>
+            <span className="font-serif text-xl italic text-muted">{t.period.slice(0, 4)}</span>
             <div>
-              <h3 className="font-serif text-2xl leading-tight">{t.title}</h3>
+              <h3 className="font-serif text-xl leading-tight">{t.title}</h3>
               <p className="mt-1 text-sm text-muted">
                 {t.place} · {t.period}
                 {t.status === "active" && <span className="ml-2 text-accent">Now</span>}
@@ -142,7 +142,7 @@ function Vertical() {
       <div className="mt-12">
         <p className="text-sm text-muted">Along the way</p>
         {achievements.map((a) => (
-          <p key={a} className="mt-3 font-serif text-xl leading-snug">
+          <p key={a} className="mt-3 font-serif text-lg leading-snug">
             {a}
           </p>
         ))}

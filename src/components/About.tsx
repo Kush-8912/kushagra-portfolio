@@ -31,7 +31,7 @@ export default function About() {
         </div>
         <p
           ref={ref}
-          className="font-serif text-[clamp(1.6rem,3.3vw,3.25rem)] leading-[1.08] tracking-[-0.015em] sm:col-span-9"
+          className="font-serif text-[clamp(1.35rem,2.6vw,2.5rem)] leading-[1.08] tracking-[-0.015em] sm:col-span-9"
         >
           {words.map((w, i) => (
             <Word key={i} word={w} progress={scrollYProgress} range={[i / words.length, (i + 1) / words.length]} />

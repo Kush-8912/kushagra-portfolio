@@ -102,7 +102,7 @@ function Row({
         <span className="absolute -bottom-px left-0 h-px w-full origin-left scale-x-0 bg-accent transition-transform duration-700 ease-[cubic-bezier(0.65,0,0.35,1)] group-hover:scale-x-100" />
 
         <span className="col-span-2 font-mono text-xs text-muted sm:col-span-1">{String(index + 1).padStart(2, "0")}</span>
-        <span className="col-span-10 font-serif text-[clamp(1.9rem,3.6vw,3.5rem)] leading-[0.95] tracking-[-0.02em] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-3 sm:col-span-6">
+        <span className="col-span-10 font-serif text-[clamp(1.6rem,2.8vw,2.75rem)] leading-[0.95] tracking-[-0.02em] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-3 sm:col-span-6">
           {project.name}
           <motion.span
             className="ml-3 inline-block align-top font-sans text-[0.3em] text-muted"
@@ -129,7 +129,7 @@ function Row({
           >
             <div className="grid grid-cols-12 gap-x-4 gap-y-8 pb-10">
               <div className="col-span-12 sm:col-span-5 sm:col-start-2">
-                <p className="font-serif text-xl leading-snug sm:text-2xl">{project.tagline}.</p>
+                <p className="font-serif text-lg leading-snug sm:text-xl">{project.tagline}.</p>
                 <p className="mt-4 text-sm leading-relaxed text-fg/75">{project.description}</p>
                 <div className="mt-8 flex flex-wrap gap-6 text-sm">
                   {project.link && (
@@ -188,7 +188,7 @@ export default function Work() {
         <div className="sm:col-span-9">
           <SplitReveal
             text="Things I've *built,* and shipped."
-            className="font-serif text-[clamp(2.25rem,4.8vw,4.5rem)] leading-[0.95] tracking-[-0.02em]"
+            className="font-serif text-[clamp(1.9rem,3.8vw,3.5rem)] leading-[0.95] tracking-[-0.02em]"
           />
           <p className="mt-6 max-w-md text-muted">
             Hover for a look, click for the details. Every one of these is live or on GitHub.

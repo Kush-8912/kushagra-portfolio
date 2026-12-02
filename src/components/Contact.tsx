@@ -19,7 +19,7 @@ type FormState = "idle" | "submitting" | "success" | "error";
 type Missing = { name?: boolean; email?: boolean; message?: boolean };
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const RULE = "2.375rem"; // line height of the ruled message area
+const RULE = "2.125rem"; // line height of the ruled message area
 
 const SHAKE = { x: [0, -7, 6, -4, 2, 0], transition: { duration: 0.45 } };
 
@@ -165,7 +165,7 @@ function RollingEmail() {
       );
     });
   return (
-    <a href={`mailto:${socials.email}`} aria-label={`Email ${socials.email}`} className="group block w-fit font-serif text-[clamp(1.6rem,2.3vw,2.25rem)] italic leading-[1.05]">
+    <a href={`mailto:${socials.email}`} aria-label={`Email ${socials.email}`} className="group block w-fit font-serif text-[clamp(1.35rem,1.8vw,1.8rem)] italic leading-[1.05]">
       <span aria-hidden className="block whitespace-nowrap">{roll(user)}</span>
       <span aria-hidden className="block whitespace-nowrap">{roll("@" + domain)}</span>
     </a>
@@ -297,7 +297,7 @@ export default function Contact() {
         <div className="sm:col-span-9">
           <SplitReveal
             text="Let's build something *real.*"
-            className="font-serif text-[clamp(2.5rem,5.5vw,5.5rem)] leading-[0.92] tracking-[-0.025em]"
+            className="font-serif text-[clamp(1.9rem,3.8vw,3.5rem)] leading-[0.92] tracking-[-0.025em]"
           />
         </div>
       </div>
@@ -381,7 +381,7 @@ export default function Contact() {
               transition={{ duration: 0.6, delay: sent ? 0.3 : 0 }}
               className="border-t border-line pt-10"
             >
-              <div className="font-serif text-[clamp(1.55rem,2.7vw,2.5rem)] leading-[1.5] tracking-[-0.01em]">
+              <div className="font-serif text-[clamp(1.3rem,2.1vw,1.95rem)] leading-[1.5] tracking-[-0.01em]">
                 <p>Hi Kushagra,</p>
                 <p>
                   I&apos;m{" "}
@@ -458,12 +458,12 @@ export default function Contact() {
                   animate={messageShake}
                   disabled={busy || sent}
                   placeholder="Tell me a little more. What are you building, and where do I come in?"
-                  className="relative block w-full resize-none overflow-hidden bg-transparent font-serif text-[clamp(1.15rem,1.6vw,1.45rem)] caret-accent outline-none placeholder:italic placeholder:text-muted/55"
+                  className="relative block w-full resize-none overflow-hidden bg-transparent font-serif text-[clamp(1.05rem,1.3vw,1.25rem)] caret-accent outline-none placeholder:italic placeholder:text-muted/55"
                   style={{ lineHeight: RULE }}
                 />
               </div>
 
-              <div className="mt-10 font-serif text-[clamp(1.35rem,2vw,1.9rem)] leading-tight">
+              <div className="mt-10 font-serif text-[clamp(1.15rem,1.6vw,1.5rem)] leading-tight">
                 <p className="text-muted">Thanks,</p>
                 <div className="relative mt-1 w-fit min-w-[6ch]">
                   <AnimatePresence mode="popLayout" initial={false}>
@@ -533,7 +533,7 @@ export default function Contact() {
                 type="submit"
                 disabled={busy || sent}
                 animate={buttonShake}
-                className="group relative grid h-24 w-24 shrink-0 place-items-center overflow-hidden rounded-full border border-fg/30 text-sm disabled:cursor-default sm:h-28 sm:w-28"
+                className="group relative grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-full border border-fg/30 text-sm disabled:cursor-default sm:h-24 sm:w-24"
               >
                 <span
                   className={`absolute inset-0 rounded-full bg-accent transition-transform duration-500 ease-[cubic-bezier(0.65,0,0.35,1)] ${
@@ -584,7 +584,7 @@ export default function Contact() {
           whileInView="shown"
           viewport={{ once: true, margin: "0px 0px -10% 0px" }}
           transition={{ staggerChildren: 0.05 }}
-          className="-mx-[0.02em] mt-10 flex select-none overflow-hidden whitespace-nowrap font-serif text-[calc((100vw-2.5rem)/3.1)] leading-[0.78] sm:text-[17vw] tracking-[-0.035em]"
+          className="-mx-[0.02em] mt-10 flex select-none overflow-hidden whitespace-nowrap font-serif text-[calc((100vw-2.5rem)/3.1)] leading-[0.78] sm:text-[15vw] tracking-[-0.035em]"
         >
           {"Kushagra".split("").map((ch, i) => (
             <motion.span

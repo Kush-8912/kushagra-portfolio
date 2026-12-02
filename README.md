@@ -11,8 +11,8 @@ Personal portfolio site, built with Next.js. Editorial design: warm ink and pape
 - **About.** A statement that lights up word by word as you scroll.
 - **Work.** An index of projects with a floating screenshot that follows the cursor and tilts with its speed. Click a row to expand details, highlights and links.
 - **Journey.** A pinned section that scrolls sideways, with parallax outline years. It becomes a vertical list on small screens or with reduced motion.
-- **Toolbox.** Giant skill bands that speed up, reverse and lean with your scroll velocity.
-- **Contact form.** Submissions are stored in Supabase and trigger a thank-you email to the sender plus a notification email (via Gmail SMTP).
+- **Toolbox.** A typeset index of the stack, one row per group, with tools rising in as each row scrolls into view.
+- **Contact form.** Written as a letter with inline blanks; sending stamps it "Received". Submissions are stored in Supabase and trigger a thank-you email to the sender plus a notification email (via Gmail SMTP).
 - Curtain transitions between nav sections, an inverting custom cursor, magnetic buttons, a live Bengaluru clock, and smooth scrolling via Lenis.
 - **Accessibility.** Respects `prefers-reduced-motion` throughout. The layout is fully responsive down to 320px.
 

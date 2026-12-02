@@ -75,7 +75,7 @@ export default function Hero() {
       */}
       <h1
         ref={titleRef}
-        className="relative z-0 -ml-[0.04em] select-none font-serif text-[clamp(3.5rem,19vw,10rem)] leading-[0.8] tracking-[-0.035em] transition-opacity duration-300 sm:text-[clamp(4rem,12.5vw,13rem)]"
+        className="relative z-0 -ml-[0.04em] select-none font-serif text-[clamp(3rem,16vw,8rem)] leading-[0.8] tracking-[-0.035em] transition-opacity duration-300 sm:text-[clamp(3.5rem,10.5vw,10.5rem)]"
         style={{ opacity: liquid ? 0 : 1 }}
       >
         <span className="block overflow-hidden pb-[0.06em]">
@@ -103,7 +103,7 @@ export default function Hero() {
       </h1>
 
       <div className="relative z-10 grid grid-cols-1 items-end gap-8 sm:grid-cols-4">
-        <motion.p {...fade(0.65)} className="max-w-sm text-sm leading-relaxed text-fg/80 sm:col-span-2 sm:text-base">
+        <motion.p {...fade(0.65)} className="max-w-sm text-sm leading-relaxed text-fg/80 sm:col-span-2 sm:text-[0.95rem]">
           20, from Delhi. I build software where the hard part is invisible: seats that can&apos;t be
           double-sold, gestures that become sentences, tools that remember what you read.
         </motion.p>
