@@ -554,7 +554,7 @@ export default function Contact() {
         </motion.form>
       </div>
 
-      <footer className="mt-24 border-t border-line pt-6">
+      <footer className="mt-24 border-t border-line pb-8 pt-6 sm:pb-10">
         <div className="grid grid-cols-2 gap-6 text-sm text-muted sm:grid-cols-4">
           <p>© {new Date().getFullYear()} Kushagra Aggarwal</p>
           <p>
@@ -577,26 +577,37 @@ export default function Contact() {
           </button>
         </div>
 
-        {/* Signature: the name, set huge, rising letter by letter off the bottom edge */}
-        <motion.p
-          aria-hidden
-          initial="hidden"
-          whileInView="shown"
-          viewport={{ once: true, margin: "0px 0px -10% 0px" }}
-          transition={{ staggerChildren: 0.05 }}
-          className="-mx-[0.02em] mt-10 flex select-none overflow-hidden whitespace-nowrap font-serif text-[calc((100vw-2.5rem)/3.1)] leading-[0.78] sm:text-[15vw] tracking-[-0.035em]"
-        >
-          {"Kushagra".split("").map((ch, i) => (
-            <motion.span
-              key={i}
-              className="inline-block"
-              variants={{ hidden: { y: "100%" }, shown: { y: "8%" } }}
-              transition={{ duration: 1.1, ease: EASE_OUT }}
-            >
-              {ch}
-            </motion.span>
-          ))}
-        </motion.p>
+        {/* Signature: the name, rising letter by letter, with a small colophon beside it */}
+        <div className="mt-12 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+          <motion.p
+            aria-hidden
+            initial="hidden"
+            whileInView="shown"
+            viewport={{ once: true, amount: 0.5 }}
+            transition={{ staggerChildren: 0.05 }}
+            className="flex select-none overflow-hidden whitespace-nowrap pb-[0.18em] font-serif text-[calc((100vw-2.5rem)/3.2)] leading-none tracking-[-0.035em] sm:text-[10vw]"
+          >
+            {"Kushagra".split("").map((ch, i) => (
+              <motion.span
+                key={i}
+                className="inline-block"
+                variants={{ hidden: { y: "130%" }, shown: { y: "0%" } }}
+                transition={{ duration: 1.1, ease: EASE_OUT }}
+              >
+                {ch}
+              </motion.span>
+            ))}
+          </motion.p>
+          <motion.p
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.5 }}
+            transition={{ duration: 0.9, delay: 0.5, ease: EASE_OUT }}
+            className="max-w-[19rem] text-balance text-sm leading-relaxed text-muted sm:pb-[2.2vw] sm:text-right"
+          >
+            Designed and built by hand in Bengaluru. Set in Instrument Serif and Instrument Sans.
+          </motion.p>
+        </div>
       </footer>
     </section>
   );
