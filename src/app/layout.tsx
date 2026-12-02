@@ -26,7 +26,7 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: "Kushagra Aggarwal",
-  description: "19-year-old builder from Delhi, studying CS & AI at Scaler School of Technology.",
+  description: "20-year-old builder from Delhi, studying CS & AI at Scaler School of Technology.",
 };
 
 export const viewport: Viewport = {

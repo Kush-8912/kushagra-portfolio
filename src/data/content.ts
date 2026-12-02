@@ -143,4 +143,4 @@ export const achievements = [
 ];
 
 export const bio =
-  "19, from Delhi. Studying Computer Science & AI at Scaler School of Technology, Bengaluru. Curious by default, building by habit.";
+  "20, from Delhi. Studying Computer Science & AI at Scaler School of Technology, Bengaluru. Curious by default, building by habit.";

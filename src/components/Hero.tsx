@@ -104,7 +104,7 @@ export default function Hero() {
 
       <div className="relative z-10 grid grid-cols-1 items-end gap-8 sm:grid-cols-4">
         <motion.p {...fade(0.65)} className="max-w-sm text-sm leading-relaxed text-fg/80 sm:col-span-2 sm:text-base">
-          19, from Delhi. I build software where the hard part is invisible: seats that can&apos;t be
+          20, from Delhi. I build software where the hard part is invisible: seats that can&apos;t be
           double-sold, gestures that become sentences, tools that remember what you read.
         </motion.p>
         <motion.div {...fade(0.8)} className="hidden text-sm text-muted sm:block [@media(hover:none)]:invisible">
