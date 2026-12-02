@@ -1,31 +1,13 @@
 <svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="letters" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#8b5cf6"/>
-      <stop offset="55%" stop-color="#22d3ee"/>
-      <stop offset="100%" stop-color="#f472b6"/>
-    </linearGradient>
-    <radialGradient id="glow" cx="50%" cy="38%" r="65%">
-      <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.35"/>
-      <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0b0b10"/>
-      <stop offset="100%" stop-color="#050507"/>
-    </linearGradient>
-  </defs>
-
-  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-  <rect width="512" height="512" rx="112" fill="url(#glow)"/>
-
-  <text
-    x="256"
-    y="330"
-    text-anchor="middle"
-    font-family="Arial, Helvetica, sans-serif"
-    font-weight="bold"
-    font-size="200"
-    letter-spacing="-4"
-    fill="url(#letters)"
-  >KA</text>
+  <style>
+    .tile { fill: #0f0e0c; }
+    .ink { fill: #ebe5d9; }
+    @media (prefers-color-scheme: light) {
+      .tile { fill: #efe9dd; }
+      .ink { fill: #161411; }
+    }
+  </style>
+  <rect class="tile" width="512" height="512" rx="96"/>
+  <path class="ink" transform="translate(84 436) scale(0.5 -0.5)" d="M-22 0Q-36 0 -36 10Q-36 21 -16 24L4 27Q26 30 34.5 37.5Q43 45 47 66L183 654Q188 675 183.0 682.0Q178 689 158 693L138 697Q125 700 125 708Q125 720 143 720H322Q337 720 337 709Q337 698 321 696L295 693Q273 691 265.0 682.5Q257 674 252 653L189 381Q187 373 191.5 370.0Q196 367 202 374L429 635Q472 686 436 693L417 697Q403 700 403 709Q403 720 419 720H590Q604 720 604 710Q604 698 588 697L568 695Q537 692 514.0 677.0Q491 662 457 623L300 444Q288 428 293 412L400 59Q405 43 411.5 36.0Q418 29 429 27L450 23Q462 20 462 12Q462 0 445 0H278Q264 0 264 10Q264 21 280 23L298 25Q337 30 325 74L244 353Q242 361 236.0 362.0Q230 363 225 357L187 314Q177 303 171.0 291.0Q165 279 161 264L116 67Q112 46 116.5 38.0Q121 30 141 27L165 23Q176 22 176 12Q176 0 158 0Z"/>
+  <circle cx="402" cy="408" r="28" fill="#ff5b23"/>
 </svg>
