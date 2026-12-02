@@ -1,67 +1,9 @@
 "use client";
 
-import { Fragment, useRef } from "react";
-import {
-  motion,
-  useAnimationFrame,
-  useMotionValue,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-  useTransform,
-  useVelocity,
-  wrap,
-} from "framer-motion";
-import { skillGroups, skills } from "@/data/content";
+import { motion } from "framer-motion";
+import { skillGroups } from "@/data/content";
 import { EASE_OUT } from "@/lib/intro";
 import { SectionLabel, SplitReveal } from "./ui";
-
-/**
- * A band of type that drifts on its own, speeds up with your scroll,
- * flips direction when you scroll back up, and leans into the motion.
- */
-function VelocityBand({ items, baseSpeed, italic = false }: { items: string[]; baseSpeed: number; italic?: boolean }) {
-  const reduce = useReducedMotion();
-  const offset = useMotionValue(0);
-  const { scrollY } = useScroll();
-  const velocity = useSpring(useVelocity(scrollY), { damping: 50, stiffness: 400 });
-  const boost = useTransform(velocity, [-3000, 0, 3000], [-6, 0, 6], { clamp: false });
-  const skewX = useTransform(velocity, [-3000, 3000], [10, -10], { clamp: true });
-  const direction = useRef(1);
-  const x = useTransform(offset, (v) => `${wrap(-50, 0, v)}%`);
-
-  useAnimationFrame((_, delta) => {
-    if (reduce) return;
-    const b = boost.get();
-    if (b < -0.05) direction.current = -1;
-    else if (b > 0.05) direction.current = 1;
-    const move = direction.current * baseSpeed * (delta / 1000) * (1 + Math.abs(b));
-    offset.set(offset.get() - move);
-  });
-
-  const run = (
-    <span className="flex shrink-0 items-center">
-      {items.map((s) => (
-        <Fragment key={s}>
-          <span className={`px-[0.35em] ${italic ? "italic" : ""}`}>{s}</span>
-          <span className="text-[0.4em] text-accent">✳</span>
-        </Fragment>
-      ))}
-    </span>
-  );
-
-  return (
-    <div className="flex overflow-hidden whitespace-nowrap" aria-hidden>
-      <motion.div
-        style={{ x, skewX }}
-        className="flex font-serif text-[clamp(1.75rem,3.6vw,3.5rem)] leading-[1.15] tracking-[-0.02em]"
-      >
-        {run}
-        {run}
-      </motion.div>
-    </div>
-  );
-}
 
 /**
  * One line of the index: a rule draws across, then the tools rise out of
@@ -74,7 +16,7 @@ function GroupRow({ label, items, index }: { label: string; items: string[]; ind
       initial="hidden"
       whileInView="shown"
       viewport={{ once: true, margin: "-60px" }}
-      className="group/row relative grid grid-cols-[2.25rem_1fr_auto] items-baseline gap-x-4 gap-y-3 py-7 sm:grid-cols-12 sm:gap-x-6 sm:py-9"
+      className="group/row relative grid grid-cols-[2.25rem_1fr_auto] items-baseline gap-x-4 gap-y-3 py-6 sm:grid-cols-12 sm:gap-x-6 sm:py-7"
     >
       <motion.span
         aria-hidden
@@ -93,7 +35,7 @@ function GroupRow({ label, items, index }: { label: string; items: string[]; ind
         {String(items.length).padStart(2, "0")}
       </span>
 
-      <ul className="col-span-3 flex flex-wrap gap-x-[0.3em] font-serif text-[clamp(1.6rem,3vw,2.75rem)] leading-[1.12] tracking-[-0.015em] sm:col-span-8">
+      <ul className="col-span-3 flex flex-wrap gap-x-[0.3em] font-serif text-[clamp(1.3rem,2.3vw,2.1rem)] leading-[1.12] tracking-[-0.015em] sm:col-span-8">
         {items.map((s, i) => (
           <li key={s} className="overflow-hidden pb-[0.08em]">
             <motion.span
@@ -112,10 +54,8 @@ function GroupRow({ label, items, index }: { label: string; items: string[]; ind
 }
 
 export default function Skills() {
-  const half = Math.ceil(skills.length / 2);
-
   return (
-    <section id="skills" data-title="Toolbox" className="relative overflow-hidden border-t border-line pt-20 sm:pt-28">
+    <section id="skills" data-title="Toolbox" className="relative overflow-hidden border-t border-line py-20 sm:py-28">
       <div className="px-5 sm:px-10">
         <div className="mb-12 grid gap-6 sm:mb-16 sm:grid-cols-12">
           <div className="sm:col-span-3">
@@ -124,7 +64,7 @@ export default function Skills() {
           <div className="sm:col-span-9">
             <SplitReveal
               text="What I reach for *first.*"
-              className="font-serif text-[clamp(2.25rem,4.8vw,4.5rem)] leading-[0.95] tracking-[-0.02em]"
+              className="font-serif text-[clamp(1.9rem,3.8vw,3.5rem)] leading-[0.95] tracking-[-0.02em]"
             />
             <p className="mt-6 max-w-md text-muted">
               The languages and tools behind the projects above, grouped by where they sit in the stack.
@@ -137,13 +77,6 @@ export default function Skills() {
             <GroupRow key={g.label} label={g.label} items={g.items} index={i} />
           ))}
         </ol>
-      </div>
-
-      <div className="mt-20 flex flex-col gap-1 border-t border-line py-6 sm:mt-28">
-        <VelocityBand items={skills.slice(0, half)} baseSpeed={2.2} />
-        <div className="text-muted">
-          <VelocityBand items={skills.slice(half)} baseSpeed={-1.8} italic />
-        </div>
       </div>
     </section>
   );

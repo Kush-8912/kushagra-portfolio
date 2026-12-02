@@ -135,8 +135,6 @@ export const skillGroups: { label: string; items: string[] }[] = [
   { label: "ML & tools", items: ["MediaPipe", "NumPy", "Pandas", "Git", "Vercel"] },
 ];
 
-export const skills = skillGroups.flatMap((g) => g.items);
-
 export const achievements = [
   "Top 6 teams — Speed Run Hackathon, Scaler School of Technology",
   "Selected as 1 of 80 builders — iQOO Hackathon 2026, a 30-hour AI build sprint",
