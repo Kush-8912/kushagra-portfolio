@@ -14,11 +14,31 @@ export type Project = {
   description: string;
   stack: string[];
   highlights: string[];
+  kind: string;
+  image: string;
   link?: string;
-  color: string;
+  repo?: string;
 };
 
 export const projects: Project[] = [
+  {
+    slug: "housefull",
+    name: "Housefull",
+    tagline: "Reserved-seat ticketing where two people can never buy the same seat",
+    description:
+      "Event ticketing for small venues: pick an exact seat on a live map, hold it while you pay, and walk in with a signed QR ticket. Organizers design the seating, watch sales live, and check guests in at the door.",
+    stack: ["MongoDB", "Express", "React", "Node.js", "Socket.IO", "Razorpay"],
+    highlights: [
+      "Atomic per-seat holds, so exactly one of any number of simultaneous buyers wins",
+      "Seat changes pushed live to everyone viewing the event over Socket.IO",
+      "Timed holds with idempotent checkout, so a double-click never double-charges",
+      "HMAC-signed QR tickets, verified and burned once at the door",
+    ],
+    kind: "Realtime web app",
+    image: "/work/housefull.jpg",
+    link: "https://housefull-4eq8.onrender.com",
+    repo: "https://github.com/Kush-8912/Housefull",
+  },
   {
     slug: "claribb-ai",
     name: "Claribb.AI",
@@ -32,13 +52,15 @@ export const projects: Project[] = [
       "Workspace panels stream live agent output over Server-Sent Events",
       "Interactive knowledge graph auto-extracts concepts and relationships",
     ],
+    kind: "AI research tool",
+    image: "/work/claribb.jpg",
     link: "https://claribb-ai-one.vercel.app",
-    color: "#8b5cf6",
+    repo: "https://github.com/Kush-8912/Claribb.AI",
   },
   {
     slug: "safarsang",
     name: "SafarSang",
-    tagline: "AI-generated trip planning, from prompt to itinerary",
+    tagline: "AI-powered trip planning, from prompt to itinerary",
     description:
       "A trip planning platform that consolidates itinerary, budgets, documents, packing, and risk tracking into a single dashboard — replacing the scattered chats and spreadsheets travellers usually rely on.",
     stack: ["React", "Vite", "Firebase", "Firestore", "Groq API"],
@@ -48,8 +70,10 @@ export const projects: Project[] = [
       "Firebase auth with email/password + Google sign-in, protected routing",
       "Context API, custom hooks, and lazy loading for code-splitting",
     ],
+    kind: "AI trip planner",
+    image: "/work/safarsang.jpg",
     link: "https://safar-sang.vercel.app",
-    color: "#22d3ee",
+    repo: "https://github.com/Kush-8912/SafarSang",
   },
   {
     slug: "handy",
@@ -64,7 +88,9 @@ export const projects: Project[] = [
       "Gemma 3n E2B (INT4) runs a two-pass pipeline: translate, then suggest replies",
       "Live hand-skeleton overlay, haptics, and text-to-speech in Jetpack Compose",
     ],
-    color: "#f472b6",
+    kind: "Android, on-device ML",
+    image: "/work/handy.jpg",
+    repo: "https://github.com/Kush-8912/Handy",
   },
 ];
 
@@ -83,7 +109,7 @@ export const timeline: TimelineEntry[] = [
     status: "active",
   },
   {
-    period: "2025 — 2028",
+    period: "2025 — 2029",
     title: "BSc. Computer Science",
     place: "BITS Pilani",
     status: "active",
@@ -102,11 +128,12 @@ export const timeline: TimelineEntry[] = [
   },
 ];
 
-export const skills = [
-  "Python", "Java", "JavaScript", "TypeScript", "SQL",
-  "React", "Next.js", "Tailwind CSS", "Node.js",
-  "Firebase", "Supabase", "MediaPipe", "Vite",
-  "Git", "Vercel", "NumPy", "Pandas",
+// Mirrors the Skills section of the résumé (public/resume.pdf). Keep the two in sync.
+export const skillGroups: { label: string; items: string[] }[] = [
+  { label: "Languages", items: ["Python", "Java", "JavaScript", "TypeScript", "SQL"] },
+  { label: "Web & frameworks", items: ["HTML", "CSS", "React", "Tailwind CSS", "NumPy", "Pandas", "Matplotlib", "Seaborn"] },
+  { label: "Developer tools", items: ["Git", "Postman", "Firebase", "Firestore", "Supabase", "MediaPipe", "Vite", "Vercel", "Claude"] },
+  { label: "Software", items: ["VS Code", "Visual Studio", "MySQL Workbench"] },
 ];
 
 export const achievements = [
@@ -115,4 +142,4 @@ export const achievements = [
 ];
 
 export const bio =
-  "19, from Delhi. Studying Computer Science & AI at Scaler School of Technology, Bengaluru. Curious by default, building by habit.";
+  "20, from Delhi. Studying Computer Science & AI at Scaler School of Technology, Bengaluru. Curious by default, building by habit.";

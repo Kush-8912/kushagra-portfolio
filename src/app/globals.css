@@ -1,33 +1,35 @@
 @import "tailwindcss";
+/* Needed for lenis.stop() to actually lock scrolling (preloader, mobile menu). */
+@import "lenis/dist/lenis.css";
 
+/* Ink on warm paper. One accent, used sparingly. */
 :root {
-  --bg: #050507;
-  --bg-soft: #0b0b10;
-  --fg: #f4f4f5;
-  --muted: #8b8b96;
-  --accent: #8b5cf6;
-  --accent-2: #22d3ee;
-  --accent-3: #f472b6;
+  --bg: #0f0e0c;
+  --bg-soft: #181714;
+  --fg: #ebe5d9;
+  --muted: #8f897d;
+  --line: rgba(235, 229, 217, 0.14);
+  --accent: #ff5b23;
 }
 
 :root[data-theme="light"] {
-  --bg: #f6f6f8;
-  --bg-soft: #ffffff;
-  --fg: #0c0c10;
-  --muted: #6b6b76;
-  --accent: #7c3aed;
-  --accent-2: #0891b2;
-  --accent-3: #db2777;
+  --bg: #efe9dd;
+  --bg-soft: #e6dfd0;
+  --fg: #161411;
+  --muted: #6b655a;
+  --line: rgba(22, 20, 17, 0.16);
+  --accent: #e0400c;
 }
 
 @theme inline {
   --color-bg: var(--bg);
+  --color-bg-soft: var(--bg-soft);
   --color-fg: var(--fg);
   --color-muted: var(--muted);
+  --color-line: var(--line);
   --color-accent: var(--accent);
-  --color-accent-2: var(--accent-2);
-  --color-accent-3: var(--accent-3);
-  --font-sans: var(--font-space-grotesk);
+  --font-serif: var(--font-instrument-serif);
+  --font-sans: var(--font-instrument-sans);
   --font-mono: var(--font-jetbrains-mono);
 }
 
@@ -51,57 +53,160 @@ body {
   color: var(--fg);
   font-family: var(--font-sans), sans-serif;
   overflow-x: hidden;
-  cursor: none;
   transition: background-color 0.4s ease, color 0.4s ease;
 }
 
-@media (pointer: coarse) {
-  body {
-    cursor: auto;
-  }
+/* Custom cursor. The class is only added by the Cursor component on mouse
+   devices, so if JS fails the native cursor stays. */
+html.custom-cursor,
+html.custom-cursor * {
+  cursor: none !important;
+}
+html.custom-cursor :is(input, textarea, select, [contenteditable="true"]) {
+  cursor: text !important;
+}
+
+.cursor {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  --ring-scale: 1;
+  --press: 1;
+}
+.cursor-dot,
+.cursor-ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+}
+.cursor-dot-shape {
+  display: block;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 9999px;
+  background: var(--fg);
+  transition: opacity 0.2s, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.cursor-ring-shape {
+  display: block;
+  width: 36px;
+  height: 36px;
+  margin: -18px 0 0 -18px;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--fg) 40%, transparent);
+  transform: scale(calc(var(--ring-scale) * var(--press)));
+  transition:
+    transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.3s,
+    border-color 0.3s,
+    opacity 0.25s;
+}
+.cursor-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: -50% -50%;
+  white-space: nowrap;
+  font-family: var(--font-serif), serif;
+  font-style: italic;
+  font-size: 1.05rem;
+  color: var(--bg);
+  opacity: 0;
+  scale: 0.6;
+  transition: opacity 0.25s, scale 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cursor[data-pressed="true"] {
+  --press: 0.8;
+}
+.cursor[data-mode="link"] {
+  --ring-scale: 1.55;
+}
+.cursor[data-mode="link"] .cursor-ring-shape {
+  border-color: var(--fg);
+  background: color-mix(in srgb, var(--fg) 8%, transparent);
+}
+.cursor[data-mode="label"] {
+  --ring-scale: 2.5;
+}
+.cursor[data-mode="label"] .cursor-ring-shape {
+  border-color: transparent;
+  background: var(--accent);
+}
+.cursor[data-mode="label"] .cursor-label {
+  opacity: 1;
+  scale: 1;
+}
+.cursor[data-mode="label"] .cursor-dot-shape {
+  opacity: 0;
+  transform: scale(0);
+}
+.cursor[data-mode="text"] :is(.cursor-dot-shape, .cursor-ring-shape),
+.cursor[data-mode="hidden"] :is(.cursor-dot-shape, .cursor-ring-shape),
+.cursor[data-visible="false"] :is(.cursor-dot-shape, .cursor-ring-shape, .cursor-label) {
+  opacity: 0;
 }
 
 ::selection {
   background: var(--accent);
-  color: #fff;
+  color: var(--bg);
 }
 
-.font-mono-custom {
-  font-family: var(--font-mono), monospace;
-}
-
-.text-gradient {
-  background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--accent-3));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
+/* Paper grain */
 .noise-overlay {
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 60;
-  opacity: 0.035;
+  opacity: 0.05;
   mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-@keyframes marquee-left {
+/* Underline that draws in from the left on hover */
+.link-draw {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.5s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.link-draw:hover,
+.link-draw:focus-visible {
+  background-size: 100% 1px;
+}
+
+/* If JS never runs, don't leave the preloader covering the page */
+@keyframes preloader-failsafe {
+  to {
+    visibility: hidden;
+  }
+}
+.preloader-failsafe {
+  animation: preloader-failsafe 0s 4s forwards;
+}
+
+/* Fallback hero reveal, used when WebGL isn't available */
+@keyframes rise {
+  /* Starts far enough down to clear the descender room under the hero name. */
   from {
-    transform: translateX(0);
+    transform: translateY(140%);
   }
   to {
-    transform: translateX(-50%);
+    transform: translateY(0);
   }
 }
 
-@keyframes marquee-right {
-  from {
-    transform: translateX(-50%);
+@keyframes pulse-dot {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 60%, transparent);
   }
-  to {
-    transform: translateX(0);
+  50% {
+    box-shadow: 0 0 0 6px transparent;
   }
 }
 
@@ -121,7 +226,72 @@ body {
 }
 
 ::view-transition-new(root) {
-  animation: theme-wipe 0.65s cubic-bezier(0.65, 0, 0.35, 1);
+  animation: theme-wipe 0.75s cubic-bezier(0.65, 0, 0.35, 1);
   mix-blend-mode: normal;
   z-index: 2;
+}
+
+/* Ink splash left wherever you click (see lib/fx.ts) */
+.fx-splash {
+  position: fixed;
+  z-index: 90;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.fx-ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 92px;
+  height: 92px;
+  border: 1.5px solid var(--accent);
+  border-radius: 9999px;
+}
+.fx-drop {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 9999px;
+  background: var(--fg);
+}
+.fx-plane {
+  position: fixed;
+  z-index: 90;
+  pointer-events: none;
+  color: var(--fg);
+}
+
+/* Journey years: accent ink rising inside the outline numerals, with a
+   moving wave on its surface. --fill (0%..100%) is the level, set from
+   scroll; --wave-x slides the wave sideways forever. */
+@property --wave-x {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+.ink-fill {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='200' viewBox='0 0 240 200'%3E%3Cpath d='M0 100 C 30 86, 90 86, 120 100 S 210 114, 240 100 V200 H0 Z' fill='black'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='200' viewBox='0 0 240 200'%3E%3Cpath d='M0 100 C 30 86, 90 86, 120 100 S 210 114, 240 100 V200 H0 Z' fill='black'/%3E%3C/svg%3E");
+  -webkit-mask-size: 240px 200%;
+  mask-size: 240px 200%;
+  -webkit-mask-repeat: repeat-x;
+  mask-repeat: repeat-x;
+  -webkit-mask-position: var(--wave-x) var(--fill, 0%);
+  mask-position: var(--wave-x) var(--fill, 0%);
+  animation: wave-slide 2.6s linear infinite;
+}
+@keyframes wave-slide {
+  to {
+    --wave-x: -240px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

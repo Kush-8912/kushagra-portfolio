@@ -40,3 +40,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Agent instruction files that `next dev` writes when run from an AI coding tool
+AGENTS.md
+CLAUDE.md

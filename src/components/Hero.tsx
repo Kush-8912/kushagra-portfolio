@@ -1,108 +1,125 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { bio } from "@/data/content";
+import { motion } from "framer-motion";
+import { EASE_OUT, onIntroDone, prefersReducedMotion } from "@/lib/intro";
 
-const ParticleField = dynamic(() => import("./ParticleField"), { ssr: false });
-
-const NAME_LINE_1 = "KUSHAGRA";
-const NAME_LINE_2 = "AGGARWAL";
-const TYPE_START_DELAY = 500;
-const TYPE_SPEED = 85;
-const LINE_PAUSE = 250;
+const LiquidTitle = dynamic(() => import("./LiquidTitle"), { ssr: false });
+const HeroDoodles = dynamic(() => import("./HeroDoodles"), { ssr: false });
 
 export default function Hero() {
-  const [typedLine1, setTypedLine1] = useState("");
-  const [typedLine2, setTypedLine2] = useState("");
+  const sectionRef = useRef<HTMLElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const [liquid, setLiquid] = useState(false);
+  const [useWebGL, setUseWebGL] = useState(false);
+  const [introDone, setIntroDone] = useState(false);
 
   useEffect(() => {
-    let timer: ReturnType<typeof setTimeout>;
-
-    function typeLine2(j = 0) {
-      const next = j + 1;
-      setTypedLine2(NAME_LINE_2.slice(0, next));
-      if (next < NAME_LINE_2.length) timer = setTimeout(() => typeLine2(next), TYPE_SPEED);
-    }
-
-    function typeLine1(i = 0) {
-      const next = i + 1;
-      setTypedLine1(NAME_LINE_1.slice(0, next));
-      if (next < NAME_LINE_1.length) {
-        timer = setTimeout(() => typeLine1(next), TYPE_SPEED);
-      } else {
-        timer = setTimeout(() => typeLine2(), LINE_PAUSE);
-      }
-    }
-
-    timer = setTimeout(() => typeLine1(), TYPE_START_DELAY);
-    return () => clearTimeout(timer);
+    const off = onIntroDone(() => setIntroDone(true));
+    const t = window.setTimeout(() => setUseWebGL(!prefersReducedMotion()), 0);
+    return () => {
+      off();
+      window.clearTimeout(t);
+    };
   }, []);
 
-  const line1Done = typedLine1.length === NAME_LINE_1.length;
-  const line2Done = typedLine2.length === NAME_LINE_2.length;
+  const handleReady = useCallback(() => setLiquid(true), []);
+  // If the GPU drops the context (common when a phone backgrounds the tab), fall back to plain text.
+  const handleLost = useCallback(() => {
+    setLiquid(false);
+    setUseWebGL(false);
+  }, []);
 
-  const cursor = (
-    <motion.span
-      animate={{ opacity: [1, 1, 0, 0] }}
-      transition={{ repeat: Infinity, duration: 0.9, times: [0, 0.5, 0.5, 1] }}
-      className="ml-1 inline-block h-[0.75em] w-[3px] translate-y-[0.05em] bg-accent-2 align-middle"
-    />
-  );
+  const fade = (delay: number) => ({
+    initial: { opacity: 0, y: 14 },
+    animate: introDone ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 },
+    transition: { duration: 0.9, delay, ease: EASE_OUT },
+  });
 
   return (
     <section
       id="home"
-      className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-6"
+      ref={sectionRef}
+      data-title="Index"
+      className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden px-5 pb-8 pt-20 sm:px-10 sm:pt-24"
     >
-      <ParticleField />
+      {useWebGL && <LiquidTitle container={sectionRef} title={titleRef} onReady={handleReady} onLost={handleLost} />}
+      <HeroDoodles on={introDone} />
 
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(139,92,246,0.12),transparent_60%)]" />
+      <motion.div {...fade(0.5)} className="relative z-10 grid grid-cols-2 gap-6 text-xs text-muted sm:grid-cols-4 sm:text-sm">
+        <p>
+          <span className="text-fg">Developer</span>, student,
+          <br />
+          habitual builder
+        </p>
+        <p className="hidden sm:block">
+          CS &amp; AI, Scaler School
+          <br />
+          of Technology, Bengaluru
+        </p>
+        <p className="hidden sm:block">
+          BSc Computer Science,
+          <br />
+          BITS Pilani
+        </p>
+        <p className="text-right">
+          Originally from
+          <br />
+          <span className="text-fg">Delhi</span>, India
+        </p>
+      </motion.div>
 
-      <motion.p
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.2, duration: 0.6 }}
-        className="font-mono-custom relative z-10 mb-6 text-sm tracking-[0.3em] text-muted"
+      {/*
+        The real heading. Once the WebGL version is running it goes invisible
+        but keeps its place, so the canvas (which copies its exact layout)
+        and screen readers still have it.
+      */}
+      <h1
+        ref={titleRef}
+        className="relative z-0 -ml-[0.04em] select-none font-serif text-[clamp(3rem,16vw,8rem)] leading-[0.8] tracking-[-0.035em] transition-opacity duration-300 sm:text-[clamp(3.5rem,10.5vw,10.5rem)]"
+        style={{ opacity: liquid ? 0 : 1 }}
       >
-        HELLO, I&apos;M
-      </motion.p>
-
-      <h1 className="relative z-10 select-none text-center text-[14vw] font-bold leading-[0.85] tracking-tighter sm:text-[9vw]">
-        <span className="text-gradient">
-          {typedLine1}
-          {!line1Done && cursor}
+        <span className="-mb-[0.22em] block overflow-hidden pb-[0.28em]">
+          <span
+            data-run="fg"
+            className="inline-block"
+            style={useWebGL ? undefined : { animation: "rise 1.1s cubic-bezier(0.16,1,0.3,1) both" }}
+          >
+            Kushagra
+          </span>
+        </span>
+        <span className="-mb-[0.22em] block overflow-hidden pb-[0.3em] pl-[0.55em] sm:pl-[1.5em]">
+          <span
+            className="inline-block"
+            style={useWebGL ? undefined : { animation: "rise 1.1s 0.1s cubic-bezier(0.16,1,0.3,1) both" }}
+          >
+            <span data-run="fg" className="italic">
+              Aggarwal
+            </span>
+            <span data-run="accent" className="text-accent">
+              .
+            </span>
+          </span>
         </span>
       </h1>
 
-      <h2 className="relative z-10 mt-2 text-[7vw] font-bold leading-none tracking-tighter text-fg/20 sm:text-[4.5vw]">
-        {typedLine2}
-        {line1Done && !line2Done && cursor}
-      </h2>
-
-      <motion.p
-        initial={{ opacity: 0 }}
-        animate={{ opacity: line2Done ? 1 : 0 }}
-        transition={{ duration: 0.8 }}
-        className="relative z-10 mt-8 max-w-md text-center text-sm text-muted sm:text-base"
-      >
-        {bio}
-      </motion.p>
-
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: line2Done ? 1 : 0 }}
-        transition={{ duration: 0.6, delay: 0.4 }}
-        className="absolute bottom-10 z-10 flex flex-col items-center gap-2 text-muted"
-      >
-        <span className="font-mono-custom text-[10px] tracking-[0.3em]">SCROLL</span>
-        <motion.div
-          animate={{ y: [0, 8, 0] }}
-          transition={{ repeat: Infinity, duration: 1.6, ease: "easeInOut" }}
-          className="h-8 w-px bg-gradient-to-b from-muted to-transparent"
-        />
-      </motion.div>
+      <div className="relative z-10 grid grid-cols-1 items-end gap-8 sm:grid-cols-4">
+        <motion.p {...fade(0.65)} className="max-w-sm text-sm leading-relaxed text-fg/80 sm:col-span-2 sm:text-[0.95rem]">
+          20, from Delhi. A full-stack developer working in TypeScript, React and Python. I build AI-powered
+          products end to end, from realtime backends and clean APIs to interfaces that feel instant.
+        </motion.p>
+        <motion.div {...fade(0.9)} className="flex items-center justify-between gap-3 text-sm text-muted sm:col-start-4 sm:justify-end">
+          <span>Scroll</span>
+          <span className="relative block h-10 w-px overflow-hidden bg-line">
+            <motion.span
+              className="absolute inset-x-0 top-0 h-1/2 bg-fg"
+              animate={{ y: ["-100%", "200%"] }}
+              transition={{ repeat: Infinity, duration: 1.8, ease: "easeInOut" }}
+            />
+          </span>
+        </motion.div>
+      </div>
     </section>
   );
 }
