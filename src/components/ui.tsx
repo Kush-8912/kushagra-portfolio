@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useMotionValue, useSpring } from "framer-motion";
 import { EASE_OUT } from "@/lib/intro";
 
@@ -35,7 +35,7 @@ export function SplitReveal({
       {words.map((raw, i) => {
         const italic = raw.startsWith("*");
         const word = raw.replaceAll("*", "");
-        return (
+        const masked = (
           <span key={i} aria-hidden className="inline-block overflow-hidden pb-[0.12em] align-bottom">
             <motion.span
               className={`inline-block ${italic ? "italic" : ""}`}
@@ -45,6 +45,30 @@ export function SplitReveal({
               {word}
               {i < words.length - 1 ? " " : ""}
             </motion.span>
+          </span>
+        );
+        if (!italic) return masked;
+        // Italic words get a hand-drawn accent squiggle that inks itself in
+        // once the word has risen. It sits outside the mask so it isn't clipped.
+        return (
+          <span key={i} aria-hidden className="relative inline-block align-bottom">
+            {masked}
+            <svg
+              viewBox="0 0 100 12"
+              preserveAspectRatio="none"
+              className="pointer-events-none absolute -bottom-[0.06em] left-0 h-[0.22em] w-[calc(100%-0.25em)] overflow-visible text-accent"
+            >
+              <motion.path
+                d="M2 7 C 14 3, 24 10, 38 6 S 62 2, 76 7 S 92 9, 98 4"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                vectorEffect="non-scaling-stroke"
+                variants={{ hidden: { pathLength: 0, opacity: 0 }, shown: { pathLength: 1, opacity: 1 } }}
+                transition={{ pathLength: { duration: 0.9, delay: 0.75, ease: [0.65, 0, 0.35, 1] }, opacity: { duration: 0.01, delay: 0.75 } }}
+              />
+            </svg>
           </span>
         );
       })}
@@ -62,7 +86,24 @@ export function SectionLabel({ index, children }: { index: string; children: Rea
       transition={{ duration: 0.8 }}
       className="flex items-baseline gap-3 text-sm text-muted"
     >
-      <span className="font-mono text-xs">({index})</span>
+      <span className="relative font-mono text-xs">
+        ({index})
+        {/* A quick pen loop drawn around the number */}
+        <svg aria-hidden viewBox="0 0 100 44" preserveAspectRatio="none" className="pointer-events-none absolute -inset-x-2.5 -inset-y-2 h-[calc(100%+1rem)] w-[calc(100%+1.25rem)] overflow-visible">
+          <motion.path
+            d="M62 6 C 40 1, 8 6, 5 22 C 2 38, 46 42, 74 38 C 98 34, 100 14, 82 7 C 70 3, 52 4, 40 6"
+            fill="none"
+            stroke="var(--accent)"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+            vectorEffect="non-scaling-stroke"
+            initial={{ pathLength: 0, opacity: 0 }}
+            whileInView={{ pathLength: 1, opacity: 1 }}
+            viewport={{ once: true }}
+            transition={{ pathLength: { duration: 0.9, delay: 0.35, ease: [0.65, 0, 0.35, 1] }, opacity: { duration: 0.01, delay: 0.35 } }}
+          />
+        </svg>
+      </span>
       <span>{children}</span>
     </motion.p>
   );
@@ -91,5 +132,41 @@ export function Magnetic({ children, strength = 0.35, className = "" }: { childr
     <motion.div ref={ref} onPointerMove={move} onPointerLeave={reset} style={{ x: sx, y: sy }} className={`inline-block ${className}`}>
       {children}
     </motion.div>
+  );
+}
+
+const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz#%&*+=?/<>";
+
+/**
+ * Text that briefly scrambles into random glyphs and resolves left to right
+ * each time `trigger` changes.
+ */
+export function ScrambleText({ text, trigger }: { text: string; trigger: number }) {
+  const [shown, setShown] = useState(text);
+  useEffect(() => {
+    if (trigger === 0 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let frame = 0;
+    const total = 14;
+    const id = window.setInterval(() => {
+      frame += 1;
+      const solved = Math.floor((frame / total) * text.length);
+      setShown(
+        text
+          .split("")
+          .map((ch, i) => (ch === " " || i < solved ? ch : GLYPHS[Math.floor(Math.random() * GLYPHS.length)]))
+          .join("")
+      );
+      if (frame >= total) {
+        window.clearInterval(id);
+        setShown(text);
+      }
+    }, 32);
+    return () => window.clearInterval(id);
+  }, [trigger, text]);
+  return (
+    <>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden>{shown}</span>
+    </>
   );
 }

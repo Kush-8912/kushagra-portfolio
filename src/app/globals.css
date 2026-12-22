@@ -191,8 +191,9 @@ html.custom-cursor :is(input, textarea, select, [contenteditable="true"]) {
 
 /* Fallback hero reveal, used when WebGL isn't available */
 @keyframes rise {
+  /* Starts far enough down to clear the descender room under the hero name. */
   from {
-    transform: translateY(105%);
+    transform: translateY(140%);
   }
   to {
     transform: translateY(0);
@@ -228,6 +229,62 @@ html.custom-cursor :is(input, textarea, select, [contenteditable="true"]) {
   animation: theme-wipe 0.75s cubic-bezier(0.65, 0, 0.35, 1);
   mix-blend-mode: normal;
   z-index: 2;
+}
+
+/* Ink splash left wherever you click (see lib/fx.ts) */
+.fx-splash {
+  position: fixed;
+  z-index: 90;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.fx-ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 92px;
+  height: 92px;
+  border: 1.5px solid var(--accent);
+  border-radius: 9999px;
+}
+.fx-drop {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 9999px;
+  background: var(--fg);
+}
+.fx-plane {
+  position: fixed;
+  z-index: 90;
+  pointer-events: none;
+  color: var(--fg);
+}
+
+/* Journey years: accent ink rising inside the outline numerals, with a
+   moving wave on its surface. --fill (0%..100%) is the level, set from
+   scroll; --wave-x slides the wave sideways forever. */
+@property --wave-x {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+.ink-fill {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='200' viewBox='0 0 240 200'%3E%3Cpath d='M0 100 C 30 86, 90 86, 120 100 S 210 114, 240 100 V200 H0 Z' fill='black'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='200' viewBox='0 0 240 200'%3E%3Cpath d='M0 100 C 30 86, 90 86, 120 100 S 210 114, 240 100 V200 H0 Z' fill='black'/%3E%3C/svg%3E");
+  -webkit-mask-size: 240px 200%;
+  mask-size: 240px 200%;
+  -webkit-mask-repeat: repeat-x;
+  mask-repeat: repeat-x;
+  -webkit-mask-position: var(--wave-x) var(--fill, 0%);
+  mask-position: var(--wave-x) var(--fill, 0%);
+  animation: wave-slide 2.6s linear infinite;
+}
+@keyframes wave-slide {
+  to {
+    --wave-x: -240px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

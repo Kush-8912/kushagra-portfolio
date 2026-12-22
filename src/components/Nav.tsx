@@ -11,17 +11,21 @@ const links = [
   { href: "#about", label: "About" },
   { href: "#work", label: "Work" },
   { href: "#journey", label: "Journey" },
+  { href: "#play", label: "Play" },
   { href: "#contact", label: "Contact" },
 ];
 
 function RollingLink({ label, active }: { label: string; active: boolean }) {
-  // The label rolls up to reveal an italic copy of itself on hover.
+  // The label rolls up to reveal an italic copy of itself on hover. The mask
+  // has extra room below the line (cancelled by the negative margin) so
+  // descenders like the y in "Journey" aren't cut off, and both copies travel
+  // 150% so their descenders clear that room too.
   return (
-    <span className="relative block overflow-hidden">
-      <span className="block transition-transform duration-500 ease-[cubic-bezier(0.65,0,0.35,1)] group-hover:-translate-y-full">
+    <span className="relative -mb-[0.3em] block overflow-hidden pb-[0.3em]">
+      <span className="block transition-transform duration-500 ease-[cubic-bezier(0.65,0,0.35,1)] group-hover:-translate-y-[150%]">
         {label}
       </span>
-      <span className="absolute inset-0 block translate-y-full font-serif text-[1.1em] italic leading-none transition-transform duration-500 ease-[cubic-bezier(0.65,0,0.35,1)] group-hover:translate-y-0">
+      <span className="absolute inset-x-0 top-0 block translate-y-[150%] font-serif text-[1.1em] italic leading-none transition-transform duration-500 ease-[cubic-bezier(0.65,0,0.35,1)] group-hover:translate-y-0">
         {label}
       </span>
       {active && <motion.span layoutId="nav-dot" className="absolute -left-3 top-1/2 h-1 w-1 -translate-y-1/2 rounded-full bg-current" />}
@@ -57,7 +61,19 @@ export default function Nav({ initialTheme }: { initialTheme: "light" | "dark" }
   useEffect(() => {
     if (!menuOpen) return;
     window.__lenis?.stop();
-    return () => window.__lenis?.start();
+    // The menu is mobile-only: if the window grows past the breakpoint it
+    // disappears, which would otherwise leave scrolling locked.
+    const wide = window.matchMedia("(min-width: 640px)");
+    const close = () => setMenuOpen(false);
+    const onWide = () => wide.matches && close();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
+    wide.addEventListener("change", onWide);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      wide.removeEventListener("change", onWide);
+      window.removeEventListener("keydown", onKey);
+      window.__lenis?.start();
+    };
   }, [menuOpen]);
 
   function go(e: React.MouseEvent<HTMLAnchorElement>, href: string) {

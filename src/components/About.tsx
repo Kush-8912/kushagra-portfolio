@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { motion, useScroll, useTransform, type MotionValue } from "framer-motion";
 import { SectionLabel } from "./ui";
+import Inky from "./Inky";
 
 const STATEMENT =
   "Curious by default, building by habit. Most of what I know I learned by *shipping* it: a ticketing system that can't double-sell a seat, a research workspace with *memory,* a trip planner, and an Android app that reads *hands.*";
@@ -26,8 +27,9 @@ export default function About() {
   return (
     <section id="about" data-title="About" className="relative border-t border-line px-5 py-20 sm:px-10 sm:py-28">
       <div className="grid gap-10 sm:grid-cols-12">
-        <div className="sm:col-span-3">
+        <div className="flex items-start justify-between gap-6 sm:col-span-3 sm:flex-col sm:justify-start sm:gap-24">
           <SectionLabel index="01">About</SectionLabel>
+          <Inky className="mt-10 sm:mt-0" />
         </div>
         <p
           ref={ref}

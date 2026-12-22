@@ -1,16 +1,29 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { AnimatePresence, motion, useAnimationControls, useReducedMotion } from "framer-motion";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { AnimatePresence, motion, useAnimationControls, useInView, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
 import { socials } from "@/data/content";
-import { EASE_IN_OUT, EASE_OUT } from "@/lib/intro";
-import { Magnetic, SectionLabel, SplitReveal } from "./ui";
+import { EASE_IN_OUT, EASE_OUT, onIntroDone } from "@/lib/intro";
+import { FaGithub, FaInstagram, FaLinkedinIn, FaXTwitter } from "react-icons/fa6";
+import { Magnetic, SectionLabel } from "./ui";
+import { launchPlane } from "@/lib/fx";
+import Inky from "./Inky";
+import { ENVELOPE_SECONDS, EnvelopeSend, ScatterHeading, SignatureInk } from "./LetterFx";
 
+// On hover each row fills with the app's own colour. GitHub and X are
+// black-and-white marks, so they use the inverted ink of the current theme.
 const links = [
-  { label: "GitHub", handle: "Kush-8912", href: socials.github },
-  { label: "LinkedIn", handle: "kushagra-aggarwal", href: socials.linkedin },
-  { label: "X", handle: "@Kushagra8912", href: socials.x },
-  { label: "Instagram", handle: "@kushagra_891200", href: socials.instagram },
+  { label: "GitHub", handle: "Kush-8912", href: socials.github, Icon: FaGithub, fill: "var(--fg)", ink: "var(--bg)" },
+  { label: "LinkedIn", handle: "kushagra-aggarwal", href: socials.linkedin, Icon: FaLinkedinIn, fill: "#0a66c2", ink: "#ffffff" },
+  { label: "X", handle: "@Kushagra8912", href: socials.x, Icon: FaXTwitter, fill: "var(--fg)", ink: "var(--bg)" },
+  {
+    label: "Instagram",
+    handle: "@kushagra_891200",
+    href: socials.instagram,
+    Icon: FaInstagram,
+    fill: "linear-gradient(45deg, #feda75 0%, #fa7e1e 25%, #d62976 50%, #962fbf 75%, #4f5bd5 100%)",
+    ink: "#ffffff",
+  },
 ];
 
 const topics = ["a new project", "an internship", "a collaboration", "nothing in particular"];
@@ -69,6 +82,14 @@ function InkBlank({
   const [overflowing, setOverflowing] = useState(false);
   const controls = useShake(shake, invalid);
 
+  // Re-measured on every value change, including resets from outside
+  // ("Write another"), so a cleared blank never stays in overflow mode
+  // with its placeholder hidden.
+  useLayoutEffect(() => {
+    const el = input.current;
+    if (el) setOverflowing(el.scrollWidth > el.clientWidth + 1);
+  }, [value]);
+
   return (
     <motion.span
       animate={controls}
@@ -76,7 +97,7 @@ function InkBlank({
     >
       <span
         aria-hidden
-        className="col-start-1 row-start-1 min-w-0 overflow-clip whitespace-pre px-[0.08em]"
+        className="pointer-events-none col-start-1 row-start-1 min-w-0 overflow-clip whitespace-pre px-[0.08em]"
         style={{ opacity: overflowing ? 0 : 1 }}
       >
         {value ? (
@@ -100,12 +121,11 @@ function InkBlank({
         size={1}
         value={value}
         placeholder={placeholder}
-        onChange={(e) => {
-          onValue(e.target.value);
-          const el = e.target;
-          requestAnimationFrame(() => setOverflowing(el.scrollWidth > el.clientWidth + 1));
-        }}
-        className="col-start-1 row-start-1 w-full min-w-0 bg-transparent p-0 px-[0.08em] caret-accent outline-none placeholder:text-transparent disabled:cursor-default"
+        onChange={(e) => onValue(e.target.value)}
+        // Each animated letter in the drawn copy is its own layer and would
+        // otherwise sit on top of the input and swallow clicks, so typed text
+        // couldn't be clicked into and edited. Keep the input above it.
+        className="relative z-[1] col-start-1 row-start-1 w-full min-w-0 bg-transparent p-0 px-[0.08em] caret-accent outline-none placeholder:text-transparent disabled:cursor-default"
         style={{ color: overflowing ? "var(--fg)" : "transparent" }}
         {...props}
       />
@@ -154,11 +174,13 @@ function RollingEmail() {
       const i = n++;
       const d = { transitionDelay: `${i * 14}ms` };
       return (
-        <span key={i} className="relative inline-block overflow-y-clip">
-          <span className="block transition-transform duration-500 ease-[cubic-bezier(0.65,0,0.35,1)] group-hover:-translate-y-full" style={d}>
+        // Room below the line for the g's descender, and a 150% roll so the
+        // outgoing letter's descender doesn't linger at the top of the mask.
+        <span key={i} className="relative -mb-[0.25em] inline-block overflow-y-clip pb-[0.25em]">
+          <span className="block transition-transform duration-500 ease-[cubic-bezier(0.65,0,0.35,1)] group-hover:-translate-y-[150%]" style={d}>
             {ch}
           </span>
-          <span className="absolute inset-0 block translate-y-full text-accent transition-transform duration-500 ease-[cubic-bezier(0.65,0,0.35,1)] group-hover:translate-y-0" style={d}>
+          <span className="absolute inset-x-0 top-0 block translate-y-[150%] text-accent transition-transform duration-500 ease-[cubic-bezier(0.65,0,0.35,1)] group-hover:translate-y-0" style={d}>
             {ch}
           </span>
         </span>
@@ -173,13 +195,13 @@ function RollingEmail() {
 }
 
 /** A rubber stamp, slammed onto the letter when it's sent. */
-function Stamp({ date }: { date: string }) {
+function Stamp({ date, delay = 0 }: { date: string; delay?: number }) {
   return (
     <motion.div
       aria-hidden
       initial={{ scale: 2.8, rotate: -28, opacity: 0 }}
       animate={{ scale: 1, rotate: -11, opacity: 0.92 }}
-      transition={{ duration: 0.42, ease: [0.3, 1.35, 0.5, 1] }}
+      transition={{ duration: 0.42, delay, ease: [0.3, 1.35, 0.5, 1] }}
       className="pointer-events-none absolute right-[4%] top-[14%] z-10 grid h-40 w-40 place-items-center rounded-full border-[3px] border-accent text-accent sm:h-52 sm:w-52"
       style={{ filter: "url(#ink-stamp)" }}
     >
@@ -213,6 +235,31 @@ export default function Contact() {
 
   const busy = state === "submitting";
   const sent = state === "success";
+  const reduceMotion = useReducedMotion();
+  // The stamp, shake and thank-you wait for the envelope to fly off.
+  const after = reduceMotion ? 0 : ENVELOPE_SECONDS;
+
+  // The letter leans gently toward the cursor, and settles flat while you
+  // write in it or once it's sent.
+  const tiltX = useMotionValue(0);
+  const tiltY = useMotionValue(0);
+  const rotateX = useSpring(tiltX, { stiffness: 120, damping: 18 });
+  const rotateY = useSpring(tiltY, { stiffness: 120, damping: 18 });
+  function tilt(e: React.PointerEvent<HTMLElement>) {
+    const writing = formRef.current?.contains(document.activeElement) && document.activeElement !== formRef.current;
+    if (e.pointerType !== "mouse" || reduceMotion || sent || writing) {
+      tiltX.set(0);
+      tiltY.set(0);
+      return;
+    }
+    const r = e.currentTarget.getBoundingClientRect();
+    tiltX.set(-((e.clientY - r.top) / r.height - 0.5) * 4);
+    tiltY.set(((e.clientX - r.left) / r.width - 0.5) * 5);
+  }
+  function untilt() {
+    tiltX.set(0);
+    tiltY.set(0);
+  }
   const messageShake = useShake(attempt, missing.message);
   const buttonShake = useShake(attempt, state === "error");
   const rule = missing.message ? "var(--accent)" : "var(--line)";
@@ -247,8 +294,9 @@ export default function Contact() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, email, message: body }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Something went wrong");
+      // A gateway error or timeout can come back as HTML, not JSON.
+      const data: { error?: string } = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Something went wrong. Please try again.");
       setSentAs(name.trim().split(/\s+/)[0]);
       setState("success");
     } catch (err) {
@@ -278,7 +326,7 @@ export default function Contact() {
   }
 
   return (
-    <section id="contact" data-title="Contact" className="relative overflow-hidden border-t border-line px-5 pt-20 sm:px-10 sm:pt-28">
+    <section id="contact" data-title="Contact" className="relative overflow-hidden border-t border-line px-5 pt-20 sm:px-10 sm:pt-24">
       {/* Roughens the stamp's edges and knocks a few gaps into the ink. */}
       <svg aria-hidden width="0" height="0" className="absolute">
         <filter id="ink-stamp" x="-10%" y="-10%" width="120%" height="120%">
@@ -292,17 +340,17 @@ export default function Contact() {
 
       <div className="grid gap-6 sm:grid-cols-12">
         <div className="sm:col-span-3">
-          <SectionLabel index="05">Contact</SectionLabel>
+          <SectionLabel index="06">Contact</SectionLabel>
         </div>
         <div className="sm:col-span-9">
-          <SplitReveal
+          <ScatterHeading
             text="Let's build something *real.*"
             className="font-serif text-[clamp(1.9rem,3.8vw,3.5rem)] leading-[0.92] tracking-[-0.025em]"
           />
         </div>
       </div>
 
-      <div className="mt-14 grid gap-x-6 gap-y-14 sm:mt-20 lg:grid-cols-12">
+      <div className="mt-12 grid gap-x-6 gap-y-14 sm:mt-12 lg:grid-cols-12">
         {/* Direct lines */}
         <motion.aside
           initial={{ opacity: 0, y: 30 }}
@@ -339,14 +387,30 @@ export default function Contact() {
             <ul className="mt-3 border-t border-line">
               {links.map((l) => (
                 <li key={l.label} className="border-b border-line">
-                  <a href={l.href} target="_blank" rel="noreferrer" className="group relative flex items-center justify-between overflow-hidden py-3">
-                    <span className="absolute inset-0 translate-y-[101%] bg-fg transition-transform duration-500 ease-[cubic-bezier(0.65,0,0.35,1)] group-hover:translate-y-0" />
-                    <span className="relative transition-[color,transform] duration-500 ease-[cubic-bezier(0.65,0,0.35,1)] group-hover:translate-x-3 group-hover:text-bg">
-                      {l.label}
+                  <a
+                    href={l.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={`${l.label}, ${l.handle}`}
+                    style={{ "--fill": l.fill, "--ink": l.ink } as React.CSSProperties}
+                    className="group relative flex items-center justify-between gap-3 overflow-hidden py-3"
+                  >
+                    <span className="absolute inset-0 translate-y-[101%] transition-transform duration-500 ease-[cubic-bezier(0.65,0,0.35,1)] [background:var(--fill)] group-hover:translate-y-0 group-focus-visible:translate-y-0" />
+                    {/* The name rolls up and the icon + handle roll in beneath it. */}
+                    <span className="relative min-w-0 flex-1 overflow-hidden transition-[color,transform] duration-500 ease-[cubic-bezier(0.65,0,0.35,1)] group-hover:translate-x-3 group-hover:text-[var(--ink)] group-focus-visible:translate-x-3 group-focus-visible:text-[var(--ink)]">
+                      <span className="block transition-transform duration-500 ease-[cubic-bezier(0.65,0,0.35,1)] group-hover:-translate-y-full group-focus-visible:-translate-y-full">
+                        {l.label}
+                      </span>
+                      <span
+                        aria-hidden
+                        className="absolute inset-0 flex translate-y-full items-center gap-2 transition-transform duration-500 ease-[cubic-bezier(0.65,0,0.35,1)] group-hover:translate-y-0 group-focus-visible:translate-y-0"
+                      >
+                        <l.Icon className="shrink-0 text-[1.05em]" />
+                        <span className="truncate">{l.handle}</span>
+                      </span>
                     </span>
-                    <span className="relative flex items-center gap-3 text-muted transition-[color,transform] duration-500 ease-[cubic-bezier(0.65,0,0.35,1)] group-hover:-translate-x-3 group-hover:text-bg">
-                      <span className="font-mono text-xs opacity-0 transition-opacity duration-500 group-hover:opacity-70">{l.handle}</span>
-                      <span className="transition-transform duration-500 group-hover:rotate-45">↗</span>
+                    <span className="relative shrink-0 text-muted transition-[color,transform] duration-500 ease-[cubic-bezier(0.65,0,0.35,1)] group-hover:-translate-x-3 group-hover:rotate-45 group-hover:text-[var(--ink)] group-focus-visible:-translate-x-3 group-focus-visible:rotate-45 group-focus-visible:text-[var(--ink)]">
+                      ↗
                     </span>
                   </a>
                 </li>
@@ -359,16 +423,21 @@ export default function Contact() {
         <motion.form
           ref={formRef}
           noValidate
+          data-nav-fit
           onSubmit={handleSubmit}
           initial={{ opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-60px" }}
           transition={{ duration: 1, ease: EASE_OUT }}
+          onPointerMove={tilt}
+          onPointerLeave={untilt}
+          onFocus={untilt}
           className="relative lg:col-span-9"
         >
           <motion.div
             animate={sent ? { x: [0, -6, 5, -3, 1, 0], rotate: [0, -0.4, 0.3, 0] } : { x: 0, rotate: 0 }}
-            transition={{ duration: 0.45, delay: sent ? 0.36 : 0 }}
+            transition={{ duration: 0.45, delay: sent ? after + 0.36 : 0 }}
+            style={{ rotateX, rotateY, transformPerspective: 1400 }}
             className="relative border-t border-line"
           >
             <div className="flex items-baseline justify-between gap-4 py-4 font-mono text-xs text-muted">
@@ -379,7 +448,7 @@ export default function Contact() {
             <motion.div
               animate={{ opacity: sent ? 0.28 : 1, filter: sent ? "blur(1.5px)" : "blur(0px)" }}
               transition={{ duration: 0.6, delay: sent ? 0.3 : 0 }}
-              className="border-t border-line pt-10"
+              className="border-t border-line pt-8"
             >
               <div className="font-serif text-[clamp(1.3rem,2.1vw,1.95rem)] leading-[1.5] tracking-[-0.01em]">
                 <p>Hi Kushagra,</p>
@@ -444,7 +513,7 @@ export default function Contact() {
                 <motion.textarea
                   ref={textRef}
                   id="contact-message"
-                  rows={3}
+                  rows={2}
                   maxLength={1900}
                   value={message}
                   onChange={(e) => {
@@ -463,21 +532,10 @@ export default function Contact() {
                 />
               </div>
 
-              <div className="mt-10 font-serif text-[clamp(1.15rem,1.6vw,1.5rem)] leading-tight">
+              <div className="mt-8 font-serif text-[clamp(1.15rem,1.6vw,1.5rem)] leading-tight">
                 <p className="text-muted">Thanks,</p>
                 <div className="relative mt-1 w-fit min-w-[6ch]">
-                  <AnimatePresence mode="popLayout" initial={false}>
-                    <motion.p
-                      key={name.trim() ? "name" : "empty"}
-                      initial={{ opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -8 }}
-                      transition={{ duration: 0.4, ease: EASE_OUT }}
-                      className={`text-[1.6em] italic ${name.trim() ? "" : "text-muted/40"}`}
-                    >
-                      {name.trim() || "you"}
-                    </motion.p>
-                  </AnimatePresence>
+                  <SignatureInk name={name} />
                   {/* A pen flourish under the signature, drawn once there's a name to sign. */}
                   <svg aria-hidden viewBox="0 0 220 24" preserveAspectRatio="none" className="absolute -bottom-2 left-0 h-4 w-[110%] overflow-visible text-accent">
                     <motion.path
@@ -496,14 +554,43 @@ export default function Contact() {
               </div>
             </motion.div>
 
-            <AnimatePresence>{sent && <Stamp date={stamped} />}</AnimatePresence>
+            {sent && !reduceMotion && <EnvelopeSend name={sentAs} />}
+            <AnimatePresence>{sent && <Stamp date={stamped} delay={after} />}</AnimatePresence>
+
+            {/* Send sits beside the signature rather than in a row of its
+                own, so the whole letter fits on one screen. */}
+            <div className="absolute bottom-0 right-0">
+              <Magnetic strength={0.4}>
+                <motion.button
+                  type="submit"
+                  disabled={busy || sent}
+                  animate={buttonShake}
+                  className="group relative grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-full border border-fg/30 text-sm disabled:cursor-default sm:h-24 sm:w-24"
+                >
+                  <span
+                    className={`absolute inset-0 rounded-full bg-accent transition-transform duration-500 ease-[cubic-bezier(0.65,0,0.35,1)] ${
+                      sent ? "translate-y-0" : "translate-y-full group-hover:translate-y-0"
+                    }`}
+                  />
+                  {busy && (
+                    <svg aria-hidden viewBox="0 0 100 100" className="absolute inset-0 animate-spin [animation-duration:1.1s]">
+                      <circle cx="50" cy="50" r="49" fill="none" stroke="var(--accent)" strokeWidth="1.5" strokeDasharray="70 238" strokeLinecap="round" />
+                    </svg>
+                  )}
+                  <span className={`relative transition-colors duration-500 ${sent ? "text-bg" : "group-hover:text-bg"}`}>
+                    {busy ? "Sending" : sent ? "Sent ✓" : "Send it"}
+                  </span>
+                </motion.button>
+              </Magnetic>
+            </div>
           </motion.div>
 
-          <div className="mt-12 flex items-center justify-between gap-6 border-t border-line pt-8">
+          {/* Status line: empty until there's an error or a thank-you to show. */}
+          <div className="mt-6">
             <div aria-live="polite" className="max-w-sm text-sm">
               <AnimatePresence mode="wait" initial={false}>
                 {sent ? (
-                  <motion.div key="sent" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.5, delay: 0.6 }}>
+                  <motion.div key="sent" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.5, delay: after + 0.6 }}>
                     <p className="text-fg">
                       Thanks{sentAs ? `, ${sentAs}` : ""}. It&apos;s on my desk, and a confirmation is in your inbox.
                     </p>
@@ -519,42 +606,17 @@ export default function Contact() {
                   <motion.p key="miss" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="text-accent">
                     {missing.email && email.trim() ? "That email doesn't look quite right." : "A few blanks still need filling in."}
                   </motion.p>
-                ) : (
-                  <motion.p key="hint" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="text-muted">
-                    Fill in the blanks, click the orange words to change them.
-                    <span className="hidden whitespace-nowrap [@media(hover:hover)]:inline"> ⌘ + Enter sends.</span>
-                  </motion.p>
-                )}
+                ) : null}
               </AnimatePresence>
             </div>
 
-            <Magnetic strength={0.4}>
-              <motion.button
-                type="submit"
-                disabled={busy || sent}
-                animate={buttonShake}
-                className="group relative grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-full border border-fg/30 text-sm disabled:cursor-default sm:h-24 sm:w-24"
-              >
-                <span
-                  className={`absolute inset-0 rounded-full bg-accent transition-transform duration-500 ease-[cubic-bezier(0.65,0,0.35,1)] ${
-                    sent ? "translate-y-0" : "translate-y-full group-hover:translate-y-0"
-                  }`}
-                />
-                {busy && (
-                  <svg aria-hidden viewBox="0 0 100 100" className="absolute inset-0 animate-spin [animation-duration:1.1s]">
-                    <circle cx="50" cy="50" r="49" fill="none" stroke="var(--accent)" strokeWidth="1.5" strokeDasharray="70 238" strokeLinecap="round" />
-                  </svg>
-                )}
-                <span className={`relative transition-colors duration-500 ${sent ? "text-bg" : "group-hover:text-bg"}`}>
-                  {busy ? "Sending" : sent ? "Sent ✓" : "Send it"}
-                </span>
-              </motion.button>
-            </Magnetic>
           </div>
         </motion.form>
       </div>
 
-      <footer className="mt-24 border-t border-line pb-8 pt-6 sm:pb-10">
+      <footer className="relative mt-28 border-t border-line pb-8 pt-6 sm:pb-10">
+        {/* Inky again, standing on the footer rule to wave goodbye */}
+        <FooterInky />
         <div className="grid grid-cols-2 gap-6 text-sm text-muted sm:grid-cols-4">
           <p>© {new Date().getFullYear()} Kushagra Aggarwal</p>
           <p>
@@ -570,14 +632,18 @@ export default function Contact() {
           </div>
           <button
             type="button"
-            onClick={() => window.__lenis?.scrollTo(0, { duration: 2 })}
+            onClick={(e) => {
+              const r = e.currentTarget.getBoundingClientRect();
+              launchPlane(r.right + 8, r.top + r.height / 2);
+              window.__lenis?.scrollTo(0, { duration: 2 });
+            }}
             className="link-draw w-fit justify-self-start text-fg sm:justify-self-end"
           >
             Back to top ↑
           </button>
         </div>
 
-        {/* Signature: the name, rising letter by letter, with a small colophon beside it */}
+        {/* Signature: the name, rising letter by letter */}
         <div className="mt-12 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <motion.p
             aria-hidden
@@ -598,17 +664,35 @@ export default function Contact() {
               </motion.span>
             ))}
           </motion.p>
-          <motion.p
-            initial={{ opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.5 }}
-            transition={{ duration: 0.9, delay: 0.5, ease: EASE_OUT }}
-            className="max-w-[19rem] text-balance text-sm leading-relaxed text-muted sm:pb-[2.2vw] sm:text-right"
-          >
-            Designed and built by hand in Bengaluru.
-          </motion.p>
         </div>
       </footer>
     </section>
+  );
+}
+
+const GOODBYES = [
+  "Bye! Thanks for scrolling all the way.",
+  "Send him a note. He replies fast.",
+  "Psst: type “inky” anywhere.",
+  "The game's back up there, by the way.",
+];
+
+function FooterInky() {
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { amount: 1 });
+  const [introDone, setIntroDone] = useState(false);
+  useEffect(() => onIntroDone(() => setIntroDone(true)), []);
+  // Wait for the preloader to lift, or the hello plays behind it.
+  const greet = inView && introDone;
+  return (
+    <motion.div
+      ref={ref}
+      className="absolute bottom-full left-0"
+      initial={{ y: 30, opacity: 0 }}
+      animate={greet ? { y: 0, opacity: 1 } : { y: 30, opacity: 0 }}
+      transition={{ type: "spring", stiffness: 260, damping: 14 }}
+    >
+      <Inky className="[&_button]:w-16 sm:[&_button]:w-20" lines={GOODBYES} greet={greet} bubble="right" />
+    </motion.div>
   );
 }

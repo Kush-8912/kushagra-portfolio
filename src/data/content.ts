@@ -60,7 +60,7 @@ export const projects: Project[] = [
   {
     slug: "safarsang",
     name: "SafarSang",
-    tagline: "AI-generated trip planning, from prompt to itinerary",
+    tagline: "AI-powered trip planning, from prompt to itinerary",
     description:
       "A trip planning platform that consolidates itinerary, budgets, documents, packing, and risk tracking into a single dashboard — replacing the scattered chats and spreadsheets travellers usually rely on.",
     stack: ["React", "Vite", "Firebase", "Firestore", "Groq API"],
@@ -109,7 +109,7 @@ export const timeline: TimelineEntry[] = [
     status: "active",
   },
   {
-    period: "2025 — 2028",
+    period: "2025 — 2029",
     title: "BSc. Computer Science",
     place: "BITS Pilani",
     status: "active",
@@ -128,11 +128,12 @@ export const timeline: TimelineEntry[] = [
   },
 ];
 
+// Mirrors the Skills section of the résumé (public/resume.pdf). Keep the two in sync.
 export const skillGroups: { label: string; items: string[] }[] = [
-  { label: "Languages", items: ["Python", "Java", "JavaScript", "TypeScript", "Kotlin", "SQL"] },
-  { label: "Frontend", items: ["React", "Next.js", "Tailwind CSS", "Vite", "Jetpack Compose"] },
-  { label: "Backend & data", items: ["Node.js", "Express", "MongoDB", "Socket.IO", "Firebase", "Supabase"] },
-  { label: "ML & tools", items: ["MediaPipe", "NumPy", "Pandas", "Git", "Vercel"] },
+  { label: "Languages", items: ["Python", "Java", "JavaScript", "TypeScript", "SQL"] },
+  { label: "Web & frameworks", items: ["HTML", "CSS", "React", "Tailwind CSS", "NumPy", "Pandas", "Matplotlib", "Seaborn"] },
+  { label: "Developer tools", items: ["Git", "Postman", "Firebase", "Firestore", "Supabase", "MediaPipe", "Vite", "Vercel", "Claude"] },
+  { label: "Software", items: ["VS Code", "Visual Studio", "MySQL Workbench"] },
 ];
 
 export const achievements = [

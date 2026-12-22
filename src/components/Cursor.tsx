@@ -48,6 +48,7 @@ export default function Cursor() {
 
     function read(target: Element | null) {
       if (!target) return setMode("hidden");
+      if (target.closest("[data-cursor-hidden]")) return setMode("hidden");
       if (target.closest("input, textarea, select, [contenteditable='true']")) return setMode("text");
       const labelled = target.closest<HTMLElement>("[data-cursor]");
       if (labelled) return setMode("label", labelled.dataset.cursor ?? "");

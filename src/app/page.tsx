@@ -5,6 +5,7 @@ import About from "@/components/About";
 import Work from "@/components/Work";
 import Journey from "@/components/Journey";
 import Skills from "@/components/Skills";
+import Playground from "@/components/Playground";
 import Contact from "@/components/Contact";
 
 export default async function Home() {
@@ -20,6 +21,7 @@ export default async function Home() {
         <Work />
         <Journey />
         <Skills />
+        <Playground />
         <Contact />
       </main>
     </>

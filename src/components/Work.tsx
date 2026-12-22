@@ -6,7 +6,7 @@ import { AnimatePresence, motion, useMotionValue, useSpring, useTransform, useVe
 import { projects, type Project } from "@/data/content";
 import { EASE_OUT } from "@/lib/intro";
 import { useFinePointer } from "@/lib/useFinePointer";
-import { SectionLabel, SplitReveal } from "./ui";
+import { ScrambleText, SectionLabel, SplitReveal } from "./ui";
 
 /**
  * A floating frame that trails the cursor over the list, tilting with the
@@ -80,6 +80,7 @@ function Row({
   onToggle: () => void;
   onEnter: () => void;
 }) {
+  const [scramble, setScramble] = useState(0);
   return (
     <motion.li
       initial={{ opacity: 0, y: 40 }}
@@ -91,7 +92,11 @@ function Row({
       <button
         type="button"
         onClick={onToggle}
-        onPointerEnter={(e) => e.pointerType === "mouse" && onEnter()}
+        onPointerEnter={(e) => {
+          if (e.pointerType !== "mouse") return;
+          onEnter();
+          setScramble((n) => n + 1);
+        }}
         aria-expanded={open}
         aria-controls={`work-${project.slug}`}
         data-cursor={open ? "Close" : "Open"}
@@ -103,7 +108,7 @@ function Row({
 
         <span className="col-span-2 font-mono text-xs text-muted sm:col-span-1">{String(index + 1).padStart(2, "0")}</span>
         <span className="col-span-10 font-serif text-[clamp(1.6rem,2.8vw,2.75rem)] leading-[0.95] tracking-[-0.02em] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-3 sm:col-span-6">
-          {project.name}
+          <ScrambleText text={project.name} trigger={scramble} />
           <motion.span
             className="ml-3 inline-block align-top font-sans text-[0.3em] text-muted"
             animate={{ rotate: open ? 45 : 0 }}

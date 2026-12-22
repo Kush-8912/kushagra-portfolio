@@ -7,6 +7,7 @@ import Cursor from "@/components/Cursor";
 import LiveFavicon from "@/components/LiveFavicon";
 import PageTransition from "@/components/PageTransition";
 import Preloader from "@/components/Preloader";
+import Effects from "@/components/Effects";
 
 const instrumentSerif = Instrument_Serif({
   variable: "--font-instrument-serif",
@@ -30,9 +31,12 @@ export const metadata: Metadata = {
   description: "20-year-old builder from Delhi, studying CS & AI at Scaler School of Technology.",
 };
 
-export const viewport: Viewport = {
-  themeColor: "#0f0e0c",
-};
+// Match the browser's toolbar (mobile Safari/Chrome) to the saved theme.
+// ThemeToggle keeps it in sync after a toggle.
+export async function generateViewport(): Promise<Viewport> {
+  const theme = (await cookies()).get("theme")?.value === "light" ? "light" : "dark";
+  return { themeColor: theme === "light" ? "#efe9dd" : "#0f0e0c" };
+}
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const cookieStore = await cookies();
@@ -52,6 +56,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <Preloader />
         <Cursor />
         <LiveFavicon />
+        <Effects />
         <SmoothScroll>
           <PageTransition>{children}</PageTransition>
         </SmoothScroll>

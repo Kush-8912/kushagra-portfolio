@@ -45,6 +45,10 @@ export default function ThemeToggle({ initialTheme }: { initialTheme: Theme }) {
       document.body.style.removeProperty("background-color");
       document.body.style.removeProperty("color");
       document.cookie = `theme=${next}; path=/; max-age=${THEME_COOKIE_MAX_AGE}; SameSite=Lax`;
+      // Keep the mobile browser toolbar in step with the page.
+      document
+        .querySelector('meta[name="theme-color"]')
+        ?.setAttribute("content", next === "light" ? "#efe9dd" : "#0f0e0c");
       flushSync(() => setTheme(next));
     }
 
