@@ -4,7 +4,6 @@ import { Instrument_Serif, Instrument_Sans, JetBrains_Mono } from "next/font/goo
 import "./globals.css";
 import SmoothScroll from "@/components/SmoothScroll";
 import Cursor from "@/components/Cursor";
-import LiveFavicon from "@/components/LiveFavicon";
 import PageTransition from "@/components/PageTransition";
 import Preloader from "@/components/Preloader";
 import Effects from "@/components/Effects";
@@ -55,7 +54,6 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <div className="noise-overlay" />
         <Preloader />
         <Cursor />
-        <LiveFavicon />
         <Effects />
         <SmoothScroll>
           <PageTransition>{children}</PageTransition>
